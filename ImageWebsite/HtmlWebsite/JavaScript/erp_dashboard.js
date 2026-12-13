@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+    let redrawAllCharts = () => { };
+
     /* =========================================================
        1. LOCAL VECTOR ICON LIBRARY (Zero External CDN)
        ========================================================= */
@@ -19,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tag: '<path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3 12.8V3h9.8l7.7 7.7a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
         shield: '<path d="M12 3l8 3v6c0 5-3.5 8.2-8 9.5C7.5 20.2 4 17 4 12V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
         wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 1 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.8-2.8 2.3-2.3z"/>',
-        gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.5"/>',
+        gauge: '<circle cx="12" cy="12" r="9"/><path d="M12 12l3.5-3.5"/><path d="M8 16.5h8"/><circle cx="12" cy="12" r="1.5"/>',
         wallet: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 12h5"/>',
         'bar-chart': '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/>',
         handshake: '<path d="M8 11l3 3a2 2 0 0 0 2.8 0l4.2-4.2"/><path d="M3 12l4-4 4 2 4-2 6 4-4 6-5 2-5-2-4-6z"/>',
@@ -85,8 +87,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
-       3. RESPONSIVE SIDEBAR (Desktop Collapse + Mobile Drawer)
+       3. RESPONSIVE SIDEBAR (Full-Height Sync + Collapse + Drawer)
        ========================================================= */
+    const root = document.getElementById('erpRoot');
     const sidebar = document.getElementById('erpSidebar');
     const overlay = document.getElementById('erpOverlay');
     const sidebarToggle = document.getElementById('sidebarToggle');
@@ -96,6 +99,55 @@ document.addEventListener('DOMContentLoaded', () => {
     if (localStorage.getItem('erpSidebarCollapsed') === 'true' && window.innerWidth > 1024) {
         sidebar?.classList.add('collapsed');
     }
+
+    const syncSidebarBounds = () => {
+        if (!sidebar) return;
+
+        // Detect any CSS zoom/scale inherited from master.html
+        const rawScale = sidebar.offsetWidth
+            ? sidebar.getBoundingClientRect().width / sidebar.offsetWidth
+            : 1;
+        const scale = Math.abs(rawScale - 1) < 0.01 ? 1 : rawScale;
+
+        // Mobile / Tablet full-screen drawer
+        if (window.innerWidth <= 1024) {
+            sidebar.style.top = '0px';
+            sidebar.style.bottom = 'auto';
+            sidebar.style.height = `${Math.ceil(window.innerHeight / scale)}px`;
+            return;
+        }
+
+        // Measure the true bottom edge of the Cognilume top header
+        let navBottom = 0;
+        document.querySelectorAll('header, nav, .navbar, .header').forEach((el) => {
+            if (root?.contains(el) || el.offsetHeight <= 0) return;
+            const r = el.getBoundingClientRect();
+            if (r.top <= 20 && r.bottom > 0 && r.bottom < window.innerHeight * 0.4) {
+                navBottom = Math.max(navBottom, Math.ceil(r.bottom));
+            }
+        });
+
+        // Measure the true top edge of the Cognilume bottom footer
+        let footTop = window.innerHeight;
+        document.querySelectorAll('footer, .footer, .site-footer').forEach((el) => {
+            if (root?.contains(el) || el.offsetHeight <= 0) return;
+            const r = el.getBoundingClientRect();
+            if (r.top >= window.innerHeight * 0.5 && r.top < window.innerHeight) {
+                footTop = Math.min(footTop, Math.floor(r.top));
+            }
+        });
+
+        const targetHeight = Math.max(200, footTop - navBottom);
+        sidebar.style.top = `${navBottom / scale}px`;
+        sidebar.style.bottom = 'auto';
+        sidebar.style.height = `${targetHeight / scale}px`;
+    };
+
+    syncSidebarBounds();
+    window.addEventListener('load', syncSidebarBounds);
+    window.addEventListener('resize', syncSidebarBounds);
+    window.addEventListener('scroll', syncSidebarBounds, { passive: true });
+    setTimeout(syncSidebarBounds, 150);
 
     const closeMobileSidebar = () => {
         sidebar?.classList.remove('open');
@@ -121,6 +173,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const collapsed = sidebar?.classList.toggle('collapsed');
         localStorage.setItem('erpSidebarCollapsed', collapsed ? 'true' : 'false');
         setTimeout(redrawAllCharts, 280);
+    });
+
+    // Hover tooltips for collapsed rail mode + auto-close mobile drawer on link tap
+    document.querySelectorAll('#erpNavList .erp-nav-item').forEach((link) => {
+        const label = link.getAttribute('data-label');
+        if (label && !link.getAttribute('title')) {
+            link.setAttribute('title', label);
+        }
+        link.addEventListener('click', () => {
+            if (window.innerWidth <= 1024) closeMobileSidebar();
+        });
     });
 
     /* =========================================================
@@ -536,12 +599,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* --- Redraw all charts on initial load & viewport resize --- */
-    function redrawAllCharts() {
+    redrawAllCharts = () => {
         drawProductionChart();
         drawInventoryChart();
         drawSalesChart();
         drawFinanceChart();
-    }
+    };
 
     redrawAllCharts();
 

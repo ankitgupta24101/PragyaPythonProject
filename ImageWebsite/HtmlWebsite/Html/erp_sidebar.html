@@ -1,0 +1,75 @@
+<!-- Mobile Drawer Backdrop -->
+<div class="erp-overlay" id="erpOverlay"></div>
+
+<!-- ===== LEFT SIDEBAR ===== -->
+<aside class="erp-sidebar" id="erpSidebar" aria-label="ERP Navigation">
+  <div class="erp-brand">
+    <div class="erp-brand-icon">
+      {% if company_logo %}
+        <img src="{{ company_logo }}" alt="{{ company_name|default:'CHW FORGE' }}" class="erp-brand-img">
+      {% else %}
+        <span class="erp-icon" data-icon="gear"></span>
+      {% endif %}
+    </div>
+    <div class="erp-brand-text">
+      <h2>{{ company_name|default:"CHW FORGE PVT. LTD." }}</h2>
+      <span>{{ company_tagline|default:"Forging a Stronger Tomorrow" }}</span>
+    </div>
+    <button type="button" class="erp-collapse-btn" id="sidebarCollapseBtn" title="Collapse Sidebar" aria-label="Collapse Sidebar">
+      <span class="erp-icon" data-icon="chevrons-left"></span>
+    </button>
+    <button type="button" class="erp-close-btn" id="sidebarCloseBtn" title="Close Menu" aria-label="Close Menu">
+      <span class="erp-icon" data-icon="close"></span>
+    </button>
+  </div>
+
+  <div class="erp-nav" id="erpNavList">
+    <a href="{% url 'erp_dashboard' %}" class="erp-nav-item {% if not active_module %}active{% endif %}" data-label="Dashboard">
+      <span class="erp-icon" data-icon="home"></span>
+      <span class="nav-text">Dashboard</span>
+      <span class="erp-icon nav-arrow" data-icon="chevron-right"></span>
+    </a>
+
+    <div class="erp-nav-group" data-role-group="employee">
+      <p class="erp-nav-label">Employee Portal</p>
+      <a href="#profile" class="erp-nav-item" data-label="My Profile"><span class="erp-icon" data-icon="user"></span><span class="nav-text">My Profile</span></a>
+      <a href="#attendance" class="erp-nav-item" data-label="My Attendance"><span class="erp-icon" data-icon="clock"></span><span class="nav-text">My Attendance</span></a>
+      <a href="#tasks" class="erp-nav-item" data-label="My Tasks"><span class="erp-icon" data-icon="tasks"></span><span class="nav-text">My Tasks</span></a>
+      <a href="#leave" class="erp-nav-item" data-label="Leave Management"><span class="erp-icon" data-icon="calendar"></span><span class="nav-text">Leave Management</span></a>
+      <a href="#payslip" class="erp-nav-item" data-label="Payslip"><span class="erp-icon" data-icon="receipt"></span><span class="nav-text">Payslip</span></a>
+      <a href="#performance" class="erp-nav-item" data-label="Performance"><span class="erp-icon" data-icon="award"></span><span class="nav-text">Performance</span></a>
+    </div>
+
+    <div class="erp-nav-group" data-role-group="manager">
+      <p class="erp-nav-label">Operations</p>
+      <a href="{% url 'erp_module_detail' 'production' %}" class="erp-nav-item {% if active_module == 'production' %}active{% endif %}" data-label="Production"><span class="erp-icon" data-icon="factory"></span><span class="nav-text">Production</span></a>
+      <a href="{% url 'erp_module_detail' 'inventory' %}" class="erp-nav-item {% if active_module == 'inventory' %}active{% endif %}" data-label="Inventory"><span class="erp-icon" data-icon="boxes"></span><span class="nav-text">Inventory</span></a>
+      <a href="{% url 'erp_module_detail' 'purchase' %}" class="erp-nav-item {% if active_module == 'purchase' %}active{% endif %}" data-label="Purchase"><span class="erp-icon" data-icon="cart"></span><span class="nav-text">Purchase</span></a>
+      <a href="{% url 'erp_module_detail' 'sales' %}" class="erp-nav-item {% if active_module == 'sales' %}active{% endif %}" data-label="Sales"><span class="erp-icon" data-icon="tag"></span><span class="nav-text">Sales</span></a>
+      <a href="{% url 'erp_module_detail' 'quality' %}" class="erp-nav-item {% if active_module == 'quality' %}active{% endif %}" data-label="Quality Control"><span class="erp-icon" data-icon="shield"></span><span class="nav-text">Quality Control</span></a>
+      <a href="{% url 'erp_module_detail' 'maintenance' %}" class="erp-nav-item {% if active_module == 'maintenance' %}active{% endif %}" data-label="Maintenance"><span class="erp-icon" data-icon="wrench"></span><span class="nav-text">Maintenance</span></a>
+      <a href="{% url 'erp_module_detail' 'maintenance' %}" class="erp-nav-item" data-label="Machine Monitoring"><span class="erp-icon" data-icon="gauge"></span><span class="nav-text">Machine Monitoring</span></a>
+    </div>
+
+    <div class="erp-nav-group" data-role-group="manager">
+      <p class="erp-nav-label">Business</p>
+      <a href="{% url 'erp_module_detail' 'finance' %}" class="erp-nav-item {% if active_module == 'finance' %}active{% endif %}" data-label="Finance"><span class="erp-icon" data-icon="wallet"></span><span class="nav-text">Finance</span></a>
+      <a href="{% url 'erp_module_detail' 'hr' %}" class="erp-nav-item {% if active_module == 'hr' %}active{% endif %}" data-label="HR & Payroll"><span class="erp-icon" data-icon="users"></span><span class="nav-text">HR &amp; Payroll</span></a>
+      <a href="{% url 'erp_dashboard' %}#analytics" class="erp-nav-item" data-label="Reports & Analytics"><span class="erp-icon" data-icon="bar-chart"></span><span class="nav-text">Reports &amp; Analytics</span></a>
+      <a href="#crm" class="erp-nav-item" data-label="CRM"><span class="erp-icon" data-icon="handshake"></span><span class="nav-text">CRM</span></a>
+      <a href="#projects" class="erp-nav-item" data-label="Projects"><span class="erp-icon" data-icon="workflow"></span><span class="nav-text">Projects</span></a>
+      <a href="#settings" class="erp-nav-item" data-label="Settings"><span class="erp-icon" data-icon="sliders"></span><span class="nav-text">Settings</span></a>
+    </div>
+  </div>
+
+  <div class="erp-sidebar-footer">
+    <button type="button" class="erp-switch-btn" id="roleToggleBtn" title="Switch View">
+      <span class="erp-icon" data-icon="repeat"></span>
+      <span class="nav-text">Switch to Employee View</span>
+    </button>
+    <a href="{% url 'logout' %}" class="erp-logout-link" title="Log Out">
+      <span class="erp-icon" data-icon="logout"></span>
+      <span class="nav-text">Log Out</span>
+    </a>
+  </div>
+</aside>

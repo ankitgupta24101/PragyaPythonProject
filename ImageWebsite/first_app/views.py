@@ -1271,8 +1271,84 @@ def privacy_policy_view(request):
     return render(request, 'privacy_policy.html', context)
 
 # ==========================================
-# PRAGYASAVARNA ERP VIEWS
+# PRAGYASAVARNA ERP VIEWS (100% DB-DRIVEN)
 # ==========================================
+
+def _calc_growth(current, previous):
+    if not previous or float(previous) == 0:
+        return None
+    pct = round(((float(current) - float(previous)) / float(previous)) * 100, 1)
+    sign = '+' if pct >= 0 else ''
+    return {'label': f"{sign}{pct}%", 'is_up': pct >= 0}
+
+
+def _get_prev_month_year(today):
+    if today.month == 1:
+        return today.year - 1, 12
+    return today.year, today.month - 1
+
+
+def _get_erp_shell_context(request):
+    """Shared real DB branding + user context for both Dashboard and Sub-module views."""
+    company = ERPCompanySettings.objects.filter(is_active=True).first() or ERPCompanySettings.objects.first()
+    context = {
+        'company_name': company.company_name if company else '',
+        'company_tagline': company.company_tagline if company else '',
+        'erp_title': company.erp_title if company else '',
+        'erp_subtitle': company.erp_subtitle if company else '',
+        'company_logo': company.logo.url if (company and company.logo) else None,
+        'hero_banner': company.hero_banner.url if (company and company.hero_banner) else None,
+        'has_unread_alerts': ERPAlert.objects.filter(is_read=False).exists(),
+        'last_sync': timezone.localtime().strftime('%d %b %Y, %H:%M'),
+    }
+    if request.user.is_authenticated:
+        context['user_display_name'] = request.user.name
+        emp_profile = getattr(request.user, 'erp_employee_profile', None)
+        context['user_role'] = emp_profile.designation if emp_profile else ('Admin' if request.user.is_staff else 'Member')
+    else:
+        context['user_display_name'] = ''
+        context['user_role'] = ''
+    return context
+
+
+def _build_production_series(period='month'):
+    today = timezone.localdate()
+    if period == 'quarter':
+        q_start_month = ((today.month - 1) // 3) * 3 + 1
+        months = [q_start_month, q_start_month + 1, q_start_month + 2]
+        month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        labels = [month_names[m - 1] for m in months]
+        target = [0, 0, 0]
+        actual = [0, 0, 0]
+        orders = ERPProductionOrder.objects.filter(start_date__year=today.year, start_date__month__in=months)
+        for o in orders:
+            idx = o.start_date.month - q_start_month
+            target[idx] += o.target_quantity
+            actual[idx] += o.produced_quantity
+        return {'labels': labels, 'target': target, 'actual': actual}
+
+    if period == 'year':
+        labels = ['Q1', 'Q2', 'Q3', 'Q4']
+        target = [0, 0, 0, 0]
+        actual = [0, 0, 0, 0]
+        orders = ERPProductionOrder.objects.filter(start_date__year=today.year)
+        for o in orders:
+            idx = (o.start_date.month - 1) // 3
+            target[idx] += o.target_quantity
+            actual[idx] += o.produced_quantity
+        return {'labels': labels, 'target': target, 'actual': actual}
+
+    # Default: 'month' broken into 4 weeks
+    labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4']
+    target = [0, 0, 0, 0]
+    actual = [0, 0, 0, 0]
+    orders = ERPProductionOrder.objects.filter(start_date__year=today.year, start_date__month=today.month)
+    for o in orders:
+        idx = min(3, (o.start_date.day - 1) // 7)
+        target[idx] += o.target_quantity
+        actual[idx] += o.produced_quantity
+    return {'labels': labels, 'target': target, 'actual': actual}
+
 
 @never_cache
 def erp_dashboard(request):
@@ -1280,148 +1356,192 @@ def erp_dashboard(request):
 
     if not cached_erp:
         today = timezone.localdate()
-        company = ERPCompanySettings.objects.first()
+        prev_year, prev_month = _get_prev_month_year(today)
 
-        # 1. KPI Aggregations (falls back to demo metrics if DB is empty)
-        total_produced = ERPProductionOrder.objects.aggregate(
-            total=Sum('produced_quantity')
-        )['total'] or 12500
+        # 1. KPI Aggregations (Strict DB only, 0 if empty)
+        total_produced = ERPProductionOrder.objects.aggregate(total=Sum('produced_quantity'))['total'] or 0
+        curr_month_prod = ERPProductionOrder.objects.filter(
+            start_date__year=today.year, start_date__month=today.month
+        ).aggregate(total=Sum('produced_quantity'))['total'] or 0
+        prev_month_prod = ERPProductionOrder.objects.filter(
+            start_date__year=prev_year, start_date__month=prev_month
+        ).aggregate(total=Sum('produced_quantity'))['total'] or 0
 
-        total_sales_raw = ERPSalesOrder.objects.aggregate(
-            total=Sum('total_amount')
-        )['total'] or Decimal('4280000')
-        total_sales_lakhs = round(float(total_sales_raw) / 100000, 1)
+        total_sales_raw = ERPSalesOrder.objects.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        total_sales_lakhs = round(float(total_sales_raw) / 100000, 2)
+        curr_month_sales = ERPSalesOrder.objects.filter(
+            order_date__year=today.year, order_date__month=today.month
+        ).aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+        prev_month_sales = ERPSalesOrder.objects.filter(
+            order_date__year=prev_year, order_date__month=prev_month
+        ).aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
 
         inventory_items = list(ERPInventoryItem.objects.all())
-        if inventory_items:
-            inventory_value_raw = sum(item.total_value for item in inventory_items)
-            raw_val = sum(i.total_value for i in inventory_items if i.category == 'RAW')
-            wip_val = sum(i.total_value for i in inventory_items if i.category == 'WIP')
-            fin_val = sum(i.total_value for i in inventory_items if i.category == 'FINISHED')
-            denom = float(inventory_value_raw) or 1.0
+        inventory_value_raw = sum((item.total_value for item in inventory_items), Decimal('0'))
+        if inventory_value_raw > 0:
+            raw_val = sum((i.total_value for i in inventory_items if i.category == 'RAW'), Decimal('0'))
+            wip_val = sum((i.total_value for i in inventory_items if i.category == 'WIP'), Decimal('0'))
+            fin_val = sum((i.total_value for i in inventory_items if i.category == 'FINISHED'), Decimal('0'))
+            denom = float(inventory_value_raw)
             inv_split = [
                 round(float(raw_val) / denom * 100),
                 round(float(wip_val) / denom * 100),
                 round(float(fin_val) / denom * 100),
             ]
         else:
-            inventory_value_raw = Decimal('2870000')
-            inv_split = [40, 35, 25]
+            inv_split = [0, 0, 0]
+        inventory_lakhs = round(float(inventory_value_raw) / 100000, 2)
 
-        inventory_lakhs = round(float(inventory_value_raw) / 100000, 1)
+        pending_orders = ERPSalesOrder.objects.filter(status__in=['PENDING', 'IN_PRODUCTION']).count()
+        curr_month_orders = ERPSalesOrder.objects.filter(order_date__year=today.year, order_date__month=today.month).count()
+        prev_month_orders = ERPSalesOrder.objects.filter(order_date__year=prev_year, order_date__month=prev_month).count()
 
-        pending_orders = ERPSalesOrder.objects.filter(
-            status__in=['PENDING', 'IN_PRODUCTION']
-        ).count() or 24
-
-        # 2. Active Production Tracker
+        # 2. Active Production Tracker (None if no active order)
         active_order = ERPProductionOrder.objects.filter(is_completed=False).order_by('-id').first()
         if active_order:
             tracker = {
                 'order_number': active_order.order_number,
                 'product_name': active_order.product_name,
+                'stage_label': active_order.get_current_stage_display().upper(),
                 'product_image': active_order.product_image.url if active_order.product_image else None,
                 'target_qty': active_order.target_quantity,
                 'produced_qty': active_order.produced_quantity,
                 'completion_pct': active_order.completion_percentage,
                 'stages': [
-                    {'name': 'Raw Material', 'pct': active_order.raw_material_pct, 'status': 'done' if active_order.raw_material_pct == 100 else 'active'},
-                    {'name': 'Forging', 'pct': active_order.forging_pct, 'status': 'done' if active_order.forging_pct == 100 else 'active'},
-                    {'name': 'Heat Treatment', 'pct': active_order.heat_treatment_pct, 'status': 'done' if active_order.heat_treatment_pct == 100 else 'active'},
-                    {'name': 'Quality Check', 'pct': active_order.quality_check_pct, 'status': 'done' if active_order.quality_check_pct == 100 else 'pending'},
+                    {'name': 'Raw Material', 'pct': active_order.raw_material_pct, 'status': 'done' if active_order.raw_material_pct == 100 else ('active' if active_order.raw_material_pct > 0 else 'pending')},
+                    {'name': 'Forging', 'pct': active_order.forging_pct, 'status': 'done' if active_order.forging_pct == 100 else ('active' if active_order.forging_pct > 0 else 'pending')},
+                    {'name': 'Heat Treatment', 'pct': active_order.heat_treatment_pct, 'status': 'done' if active_order.heat_treatment_pct == 100 else ('active' if active_order.heat_treatment_pct > 0 else 'pending')},
+                    {'name': 'Quality Check', 'pct': active_order.quality_check_pct, 'status': 'done' if active_order.quality_check_pct == 100 else ('active' if active_order.quality_check_pct > 0 else 'pending')},
                     {'name': 'Ready for Dispatch', 'pct': 100 if active_order.is_completed else 0, 'status': 'done' if active_order.is_completed else 'pending'},
                 ],
             }
         else:
-            tracker = {
-                'order_number': 'PO-2025-0412',
-                'product_name': 'Forged Shaft',
-                'product_image': None,
-                'target_qty': 10000,
-                'produced_qty': 8500,
-                'completion_pct': 85,
-                'stages': [
-                    {'name': 'Raw Material', 'pct': 100, 'status': 'done'},
-                    {'name': 'Forging', 'pct': 100, 'status': 'done'},
-                    {'name': 'Heat Treatment', 'pct': 85, 'status': 'active'},
-                    {'name': 'Quality Check', 'pct': 0, 'status': 'pending'},
-                    {'name': 'Ready for Dispatch', 'pct': 0, 'status': 'pending'},
-                ],
+            tracker = None
+
+        # 3. Alerts & Notifications (Strict DB only)
+        alerts = [
+            {
+                'title': a.title,
+                'message': a.message,
+                'severity': a.severity.lower(),
+                'time_ago': timezone.localtime(a.created_at).strftime('%d %b, %H:%M'),
             }
+            for a in ERPAlert.objects.all()[:3]
+        ]
 
-        # 3. Alerts & Notifications
-        alerts_qs = list(ERPAlert.objects.all()[:4])
-        if alerts_qs:
-            alerts = [
-                {
-                    'title': a.title,
-                    'message': a.message,
-                    'severity': a.severity.lower(),
-                    'time_ago': timezone.localtime(a.created_at).strftime('%d %b, %H:%M'),
-                }
-                for a in alerts_qs
-            ]
-        else:
-            alerts = [
-                {'title': 'Machine M-03 requires maintenance', 'message': '(> 500 hrs)', 'severity': 'critical', 'time_ago': '10 mins ago'},
-                {'title': 'Low Stock: Alloy Steel', 'message': '(5 kg left)', 'severity': 'warning', 'time_ago': '15 mins ago'},
-                {'title': 'New Sales Order #SO-2025-0789', 'message': '₹ 4,50,000', 'severity': 'info', 'time_ago': '30 mins ago'},
-                {'title': 'Production completed', 'message': 'Order #PO-2025-0407', 'severity': 'success', 'time_ago': '1 hour ago'},
-            ]
+        # 4. Sales Chart Series (This Year vs Last Year from DB)
+        month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        sales_curr = [0.0] * 12
+        sales_prev = [0.0] * 12
+        for so in ERPSalesOrder.objects.filter(order_date__year__in=[today.year, today.year - 1]):
+            val_lakhs = round(float(so.total_amount) / 100000, 2)
+            if so.order_date.year == today.year:
+                sales_curr[so.order_date.month - 1] = round(sales_curr[so.order_date.month - 1] + val_lakhs, 2)
+            else:
+                sales_prev[so.order_date.month - 1] = round(sales_prev[so.order_date.month - 1] + val_lakhs, 2)
 
-        # 4. Financial Summary
-        revenue = ERPFinancialRecord.objects.filter(record_type='REVENUE').aggregate(
-            total=Sum('amount')
-        )['total'] or Decimal('4280000')
-        expenses = ERPFinancialRecord.objects.filter(record_type='EXPENSE').aggregate(
-            total=Sum('amount')
-        )['total'] or Decimal('2810000')
+        # 5. Financial Summary & Sparkline (Strict DB only)
+        revenue = ERPFinancialRecord.objects.filter(record_type='REVENUE').aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        expenses = ERPFinancialRecord.objects.filter(record_type='EXPENSE').aggregate(total=Sum('amount'))['total'] or Decimal('0')
         profit = revenue - expenses
 
-        # 5. HR Overview
-        total_employees = ERPEmployee.objects.filter(is_active=True).count() or 248
-        present_today = ERPAttendance.objects.filter(date=today, status='PRESENT').count() or 236
+        curr_rev = ERPFinancialRecord.objects.filter(record_type='REVENUE', record_date__year=today.year, record_date__month=today.month).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        prev_rev = ERPFinancialRecord.objects.filter(record_type='REVENUE', record_date__year=prev_year, record_date__month=prev_month).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        curr_exp = ERPFinancialRecord.objects.filter(record_type='EXPENSE', record_date__year=today.year, record_date__month=today.month).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        prev_exp = ERPFinancialRecord.objects.filter(record_type='EXPENSE', record_date__year=prev_year, record_date__month=prev_month).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+
+        fin_month_records = list(
+            ERPFinancialRecord.objects.filter(record_date__year=today.year, record_date__month=today.month).order_by('record_date')
+        )
+        q_start_month = ((today.month - 1) // 3) * 3 + 1
+        fin_quarter_records = list(
+            ERPFinancialRecord.objects.filter(
+                record_date__year=today.year,
+                record_date__month__in=[q_start_month, q_start_month + 1, q_start_month + 2]
+            ).order_by('record_date')
+        )
+
+        def _net_sparkline(records):
+            running = 0.0
+            pts = []
+            for r in records:
+                amt = float(r.amount) / 100000
+                running += amt if r.record_type == 'REVENUE' else -amt
+                pts.append(round(running, 2))
+            return pts
+
+        # 6. HR Overview (Strict DB only)
+        total_employees = ERPEmployee.objects.filter(is_active=True).count()
+        present_today = ERPAttendance.objects.filter(date=today, status='PRESENT').count()
         attendance_pct = round((present_today / total_employees) * 100) if total_employees else 0
 
-        # 6. Chart Data for erp_dashboard.js
+        # 7. Dynamic Manager Insights derived from real DB state
+        manager_insights = []
+        low_stock_count = sum(1 for item in inventory_items if item.is_low_stock)
+        if low_stock_count:
+            manager_insights.append(f"{low_stock_count} inventory item(s) at or below reorder level.")
+        elif inventory_items:
+            manager_insights.append("All inventory items are above reorder thresholds.")
+
+        machines = list(ERPMachine.objects.all())
+        maint_count = sum(1 for m in machines if m.needs_maintenance)
+        if maint_count:
+            manager_insights.append(f"{maint_count} machine(s) require scheduled maintenance.")
+        elif machines:
+            manager_insights.append(f"All {len(machines)} machine(s) operating within maintenance limits.")
+
+        if active_order:
+            manager_insights.append(
+                f"Active Order #{active_order.order_number} ({active_order.product_name}) is {active_order.completion_percentage}% complete."
+            )
+        if total_employees:
+            manager_insights.append(f"Today's workforce attendance is {attendance_pct}% ({present_today}/{total_employees}).")
+
+        # 8. Live Module Record Counts (replaces static Advanced Features)
+        module_summary = [
+            {'slug': 'production', 'icon': 'factory', 'label': 'Production', 'count': ERPProductionOrder.objects.count()},
+            {'slug': 'inventory', 'icon': 'boxes', 'label': 'Inventory', 'count': len(inventory_items)},
+            {'slug': 'purchase', 'icon': 'cart', 'label': 'Purchases', 'count': ERPPurchaseOrder.objects.count()},
+            {'slug': 'sales', 'icon': 'tag', 'label': 'Sales Orders', 'count': ERPSalesOrder.objects.count()},
+            {'slug': 'quality', 'icon': 'shield', 'label': 'QC Checks', 'count': ERPQualityInspection.objects.count()},
+            {'slug': 'maintenance', 'icon': 'wrench', 'label': 'Machines', 'count': len(machines)},
+            {'slug': 'finance', 'icon': 'wallet', 'label': 'Finance Logs', 'count': ERPFinancialRecord.objects.count()},
+            {'slug': 'hr', 'icon': 'users', 'label': 'Employees', 'count': total_employees},
+        ]
+
         chart_data = {
-            'production': {
-                'labels': ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                'target': [7200, 9500, 11800, 13800],
-                'actual': [6800, 8900, 11200, 12900],
-            },
+            'production': _build_production_series('month'),
             'inventory': {
                 'labels': ['Raw Material', 'In Process', 'Finished Goods'],
                 'values': inv_split,
             },
             'sales': {
-                'labels': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-                'values': [18, 15, 22, 21, 19, 26],
+                'labels': month_names,
+                'current': sales_curr,
+                'previous': sales_prev,
             },
-            'finance_sparkline': [12, 16, 15, 22, 20, 28, 25, 34, 31, 42],
+            'finance': {
+                'month': _net_sparkline(fin_month_records),
+                'quarter': _net_sparkline(fin_quarter_records),
+            },
         }
 
         cached_erp = {
-            'company_name': company.company_name if company else 'CHW FORGE PVT. LTD.',
-            'company_tagline': company.company_tagline if company else 'Forging a Stronger Tomorrow',
-            'erp_title': company.erp_title if company else 'PRAGYASAVARNA ERP',
-            'erp_subtitle': company.erp_subtitle if company else 'Integrated. Intelligent. Future-Ready.',
-            'company_logo': company.logo.url if (company and company.logo) else None,
-            'hero_banner': company.hero_banner.url if (company and company.hero_banner) else None,
             'kpis': {
                 'total_production': f"{total_produced:,} pcs",
-                'production_growth': '+8.5%',
+                'production_growth': _calc_growth(curr_month_prod, prev_month_prod),
                 'total_sales': f"₹ {total_sales_lakhs} L",
-                'sales_growth': '+12.3%',
+                'sales_growth': _calc_growth(curr_month_sales, prev_month_sales),
                 'inventory_value': f"₹ {inventory_lakhs} L",
-                'inventory_growth': '+6.1%',
+                'inventory_count': len(inventory_items),
                 'pending_orders': pending_orders,
-                'orders_growth': '+2.3%',
+                'orders_growth': _calc_growth(curr_month_orders, prev_month_orders),
             },
             'tracker': tracker,
             'alerts': alerts,
             'inventory_split': {
-                'total_lakhs': f"{inventory_lakhs} L",
+                'has_data': inventory_value_raw > 0,
+                'total_lakhs': f"₹ {inventory_lakhs} L",
                 'raw': inv_split[0],
                 'wip': inv_split[1],
                 'finished': inv_split[2],
@@ -1430,45 +1550,23 @@ def erp_dashboard(request):
                 'revenue': f"₹ {int(revenue):,}",
                 'expenses': f"₹ {int(expenses):,}",
                 'profit': f"₹ {int(profit):,}",
+                'revenue_growth': _calc_growth(curr_rev, prev_rev),
+                'expenses_growth': _calc_growth(curr_exp, prev_exp),
+                'profit_growth': _calc_growth(curr_rev - curr_exp, prev_rev - prev_exp),
             },
             'hr': {
                 'total_employees': total_employees,
                 'present_today': present_today,
                 'attendance_pct': attendance_pct,
             },
-            'manager_insights': [
-                'Production is on track to meet monthly target.',
-                'Sales increased by 12.3% compared to last month.',
-                'Inventory levels are optimal.',
-                'No critical machine downtime.',
-            ],
-            'advanced_features': [
-                {'icon': 'fa-chart-line', 'label': 'Real-Time Production Tracking'},
-                {'icon': 'fa-brain', 'label': 'AI Demand Forecasting'},
-                {'icon': 'fa-screwdriver-wrench', 'label': 'Predictive Maintenance'},
-                {'icon': 'fa-diagram-project', 'label': 'Automated Workflows'},
-                {'icon': 'fa-industry', 'label': 'Multi-Plant Management'},
-                {'icon': 'fa-chart-pie', 'label': 'Advanced Analytics & BI'},
-                {'icon': 'fa-microchip', 'label': 'IoT Integration'},
-                {'icon': 'fa-mobile-screen', 'label': 'Mobile ERP Access'},
-            ],
-            'last_sync': timezone.localtime().strftime('%d %b %Y, %H:%M'),
+            'manager_insights': manager_insights,
+            'module_summary': module_summary,
             'chart_data': chart_data,
         }
 
-        # Cache for 24 hours (auto-cleared by models.py signals on any ERP update)
         cache.set('erp_dashboard_data', cached_erp, 86400)
 
-    # Copy cached dict before injecting user-specific data
-    context = cached_erp.copy()
-    if request.user.is_authenticated:
-        context['user_display_name'] = request.user.name
-        emp_profile = getattr(request.user, 'erp_employee_profile', None)
-        context['user_role'] = emp_profile.designation if emp_profile else 'Managing Director'
-    else:
-        context['user_display_name'] = 'Rohit Sharma'
-        context['user_role'] = 'Managing Director'
-
+    context = {**cached_erp, **_get_erp_shell_context(request)}
     return render(request, 'erp_dashboard.html', context)
 
 
@@ -1490,6 +1588,7 @@ def erp_module_view(request, module_slug):
     )
 
     context = {
+        **_get_erp_shell_context(request),
         'active_module': module_slug,
         'module_title': title,
         'records': model_cls.objects.all()[:50],
@@ -1499,24 +1598,4 @@ def erp_module_view(request, module_slug):
 
 def erp_analytics_api(request):
     period = request.GET.get('period', 'month')
-
-    if period == 'quarter':
-        data = {
-            'labels': ['Month 1', 'Month 2', 'Month 3'],
-            'target': [32000, 36000, 41000],
-            'actual': [30500, 35100, 39800],
-        }
-    elif period == 'year':
-        data = {
-            'labels': ['Q1', 'Q2', 'Q3', 'Q4'],
-            'target': [98000, 112000, 125000, 140000],
-            'actual': [95000, 110400, 121500, 136200],
-        }
-    else:
-        data = {
-            'labels': ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-            'target': [7200, 9500, 11800, 13800],
-            'actual': [6800, 8900, 11200, 12900],
-        }
-
-    return JsonResponse(data)
+    return JsonResponse(_build_production_series(period))

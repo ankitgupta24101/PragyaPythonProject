@@ -1,10 +1,10 @@
 {% extends "master.html" %}
 {% load string_utils %}
-{% block title %}{% if module_title %}{{ module_title }} | {% endif %}PragyaSavarna ERP | Cognilume{% endblock %}
+{% block title %}{% if module_title %}{{ module_title }} | {% endif %}{% if erp_title %}{{ erp_title }} | {% endif %}Cognilume{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="../CSS/erp_dashboard.css">
-<link rel="stylesheet" href="../CSS/erp_sidebar.css">
+<link rel="stylesheet" href="/CSS/erp_dashboard.css">
+<link rel="stylesheet" href="/CSS/erp_sidebar.css">
 {% endblock %}
 
 {% block content %}
@@ -30,18 +30,20 @@
       <div class="erp-topbar-actions">
         <button type="button" class="erp-icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
           <span class="erp-icon" data-icon="bell"></span>
-          <span class="erp-notif-dot"></span>
+          {% if has_unread_alerts %}<span class="erp-notif-dot"></span>{% endif %}
         </button>
         <button type="button" class="erp-icon-btn" id="fullscreenBtn" title="Fullscreen" aria-label="Fullscreen">
           <span class="erp-icon" data-icon="expand"></span>
         </button>
+        {% if user_display_name %}
         <div class="erp-user-pill">
-          <div class="erp-avatar">{{ user_display_name|default:"R"|slice:":1"|upper }}</div>
+          <div class="erp-avatar">{{ user_display_name|slice:":1"|upper }}</div>
           <div class="erp-user-meta">
-            <strong>{{ user_display_name|default:"Rohit Sharma" }}</strong>
-            <small>{{ user_role|default:"Managing Director" }}</small>
+            <strong>{{ user_display_name }}</strong>
+            {% if user_role %}<small>{{ user_role }}</small>{% endif %}
           </div>
         </div>
+        {% endif %}
       </div>
     </div>
 
@@ -96,16 +98,20 @@
     <!-- ===== MAIN ERP DASHBOARD ===== -->
 
     <!-- Hero Banner -->
+    {% if erp_title or erp_subtitle or company_tagline %}
     <section class="erp-hero" {% if hero_banner %}data-bg="{{ hero_banner }}"{% endif %}>
       <div class="erp-hero-left">
-        <span class="erp-hero-badge">ENTERPRISE COMMAND CENTER</span>
-        <h1 class="cognilume-gradient-text">{{ erp_title|default:"PRAGYASAVARNA ERP" }}</h1>
-        <p>{{ erp_subtitle|default:"Integrated. Intelligent. Future-Ready." }}</p>
+        {% if company_name %}<span class="erp-hero-badge">{{ company_name }}</span>{% endif %}
+        {% if erp_title %}<h1 class="cognilume-gradient-text">{{ erp_title }}</h1>{% endif %}
+        {% if erp_subtitle %}<p>{{ erp_subtitle }}</p>{% endif %}
       </div>
+      {% if company_tagline %}
       <div class="erp-hero-right">
-        <h3>Smart Manufacturing.<br><span>Greater Productivity.</span></h3>
+        <h3><span>{{ company_tagline }}</span></h3>
       </div>
+      {% endif %}
     </section>
+    {% endif %}
 
     <!-- KPI Cards Row -->
     <section class="erp-kpi-grid">
@@ -114,7 +120,11 @@
         <div class="kpi-info">
           <span class="kpi-label">Total Production</span>
           <strong class="kpi-value">{{ kpis.total_production }}</strong>
-          <small class="kpi-trend up"><span class="erp-icon" data-icon="arrow-up"></span> {{ kpis.production_growth }} vs last month</small>
+          {% if kpis.production_growth %}
+          <small class="kpi-trend {% if kpis.production_growth.is_up %}up{% else %}down{% endif %}">
+            {{ kpis.production_growth.label }} vs last month
+          </small>
+          {% endif %}
         </div>
       </article>
 
@@ -123,7 +133,11 @@
         <div class="kpi-info">
           <span class="kpi-label">Total Sales</span>
           <strong class="kpi-value">{{ kpis.total_sales }}</strong>
-          <small class="kpi-trend up"><span class="erp-icon" data-icon="arrow-up"></span> {{ kpis.sales_growth }} vs last month</small>
+          {% if kpis.sales_growth %}
+          <small class="kpi-trend {% if kpis.sales_growth.is_up %}up{% else %}down{% endif %}">
+            {{ kpis.sales_growth.label }} vs last month
+          </small>
+          {% endif %}
         </div>
       </article>
 
@@ -132,7 +146,7 @@
         <div class="kpi-info">
           <span class="kpi-label">Inventory Value</span>
           <strong class="kpi-value">{{ kpis.inventory_value }}</strong>
-          <small class="kpi-trend up"><span class="erp-icon" data-icon="arrow-up"></span> {{ kpis.inventory_growth }} vs last month</small>
+          <small class="kpi-meta">{{ kpis.inventory_count }} active SKUs</small>
         </div>
       </article>
 
@@ -141,7 +155,11 @@
         <div class="kpi-info">
           <span class="kpi-label">Pending Orders</span>
           <strong class="kpi-value">{{ kpis.pending_orders }}</strong>
-          <small class="kpi-trend up"><span class="erp-icon" data-icon="arrow-up"></span> {{ kpis.orders_growth }} vs last month</small>
+          {% if kpis.orders_growth %}
+          <small class="kpi-trend {% if kpis.orders_growth.is_up %}up{% else %}down{% endif %}">
+            {{ kpis.orders_growth.label }} vs last month
+          </small>
+          {% endif %}
         </div>
       </article>
     </section>
@@ -153,11 +171,12 @@
         <div class="card-header">
           <div class="card-title-group">
             <h3>Production Tracker</h3>
-            <span class="live-badge"><span class="live-dot"></span> Live</span>
+            {% if tracker %}<span class="live-badge"><span class="live-dot"></span> Live</span>{% endif %}
           </div>
           <a href="{% url 'erp_module_detail' 'production' %}" class="card-link">View Details &rarr;</a>
         </div>
 
+        {% if tracker %}
         <div class="stepper">
           {% for stage in tracker.stages %}
           <div class="step-item {{ stage.status }}">
@@ -184,7 +203,7 @@
               <img src="{{ tracker.product_image }}" alt="{{ tracker.product_name }}" class="order-thumb-img">
             {% else %}
               <span class="erp-icon" data-icon="flame"></span>
-              <span>FORGING LINE</span>
+              <span>{{ tracker.stage_label }}</span>
             {% endif %}
           </div>
           <div class="order-details">
@@ -199,6 +218,12 @@
             </div>
           </div>
         </div>
+        {% else %}
+        <div class="erp-card-empty">
+          <span class="erp-icon" data-icon="factory"></span>
+          <p>No active production orders in the database.</p>
+        </div>
+        {% endif %}
       </article>
 
       <!-- Production Analytics -->
@@ -227,6 +252,7 @@
           <h3>Alerts &amp; Notifications</h3>
           <a href="{% url 'erp_module_detail' 'maintenance' %}" class="card-link">View All &rarr;</a>
         </div>
+        {% if alerts %}
         <div class="alerts-list">
           {% for alert in alerts %}
           <div class="alert-item {{ alert.severity }}">
@@ -238,12 +264,18 @@
             </div>
             <div class="alert-body">
               <strong>{{ alert.title }}</strong>
-              <span>{{ alert.message }}</span>
+              {% if alert.message %}<span>{{ alert.message }}</span>{% endif %}
             </div>
             <small class="alert-time">{{ alert.time_ago }}</small>
           </div>
           {% endfor %}
         </div>
+        {% else %}
+        <div class="erp-card-empty">
+          <span class="erp-icon" data-icon="bell"></span>
+          <p>No alerts or notifications right now.</p>
+        </div>
+        {% endif %}
       </article>
     </section>
 
@@ -254,6 +286,7 @@
         <div class="card-header">
           <h3>Inventory Overview</h3>
         </div>
+        {% if inventory_split.has_data %}
         <div class="inventory-flex">
           <div class="donut-wrap">
             <canvas id="inventoryChart"></canvas>
@@ -269,6 +302,12 @@
             <li><span class="dot amber"></span> Finished Goods <strong>{{ inventory_split.finished }}%</strong></li>
           </ul>
         </div>
+        {% else %}
+        <div class="erp-card-empty">
+          <span class="erp-icon" data-icon="boxes"></span>
+          <p>No inventory items recorded.</p>
+        </div>
+        {% endif %}
       </article>
 
       <!-- Sales Performance -->
@@ -299,17 +338,23 @@
           <div>
             <span>Revenue</span>
             <strong>{{ finance.revenue }}</strong>
-            <small class="up">&uarr; 12.3%</small>
+            {% if finance.revenue_growth %}
+            <small class="{% if finance.revenue_growth.is_up %}up{% else %}down{% endif %}">{{ finance.revenue_growth.label }}</small>
+            {% endif %}
           </div>
           <div>
             <span>Expenses</span>
             <strong>{{ finance.expenses }}</strong>
-            <small class="up">&uarr; 8.1%</small>
+            {% if finance.expenses_growth %}
+            <small class="{% if finance.expenses_growth.is_up %}up{% else %}down{% endif %}">{{ finance.expenses_growth.label }}</small>
+            {% endif %}
           </div>
           <div>
             <span>Profit</span>
             <strong>{{ finance.profit }}</strong>
-            <small class="up">&uarr; 16.8%</small>
+            {% if finance.profit_growth %}
+            <small class="{% if finance.profit_growth.is_up %}up{% else %}down{% endif %}">{{ finance.profit_growth.label }}</small>
+            {% endif %}
           </div>
         </div>
         <div class="chart-box xs">
@@ -343,38 +388,45 @@
       </article>
     </section>
 
-    <!-- Bottom Row: Manager Insights + Advanced Features + CTA -->
+    <!-- Bottom Row: Manager Insights + Machine Health + Module Links -->
     <section class="erp-bottom-grid">
       <article class="erp-card" id="managerInsightsCard">
         <div class="card-header">
           <h3 class="card-title-icon"><span class="erp-icon text-amber" data-icon="bulb"></span> Manager Insights</h3>
         </div>
+        {% if manager_insights %}
         <ul class="insights-list">
           {% for insight in manager_insights %}
           <li><span class="erp-icon" data-icon="check-circle"></span> {{ insight }}</li>
           {% endfor %}
         </ul>
+        {% else %}
+        <div class="erp-card-empty">
+          <p>Insights will appear automatically as ERP records are added.</p>
+        </div>
+        {% endif %}
       </article>
 
       <article class="erp-card">
         <div class="card-header">
-          <h3>Advanced Features</h3>
+          <h3>Live Module Summary</h3>
         </div>
         <div class="features-grid">
-          {% for feat in advanced_features %}
-          <div class="feature-tile">
-            <span class="erp-icon" data-icon="{{ feat.icon }}"></span>
-            <span>{{ feat.label }}</span>
-          </div>
+          {% for mod in module_summary %}
+          <a href="{% url 'erp_module_detail' mod.slug %}" class="feature-tile feature-link">
+            <span class="erp-icon" data-icon="{{ mod.icon }}"></span>
+            <strong>{{ mod.count }}</strong>
+            <span>{{ mod.label }}</span>
+          </a>
           {% endfor %}
         </div>
       </article>
 
       <article class="erp-card erp-cta-card">
-        <span class="cta-tag">COGNILUME ENTERPRISE</span>
-        <h3 class="cognilume-gradient-text">{{ erp_title|default:"PRAGYASAVARNA ERP" }}</h3>
-        <p>Powering Growth for <strong>{{ company_name|default:"CHW FORGE PVT. LTD." }}</strong></p>
-        <a href="{% url 'erp_module_detail' 'production' %}" class="cta-btn">Scale Smarter &rarr;</a>
+        {% if company_name %}<span class="cta-tag">{{ company_name }}</span>{% endif %}
+        {% if erp_title %}<h3 class="cognilume-gradient-text">{{ erp_title }}</h3>{% endif %}
+        {% if erp_subtitle %}<p>{{ erp_subtitle }}</p>{% endif %}
+        <a href="{% url 'erp_module_detail' 'production' %}" class="cta-btn">Open Production &rarr;</a>
       </article>
     </section>
 
@@ -383,15 +435,15 @@
 
     <!-- Status Bar -->
     <div class="erp-status-bar">
-      <span>{{ company_name|default:"CHW FORGE PVT. LTD." }} &nbsp;|&nbsp; {{ erp_title|default:"PRAGYASAVARNA ERP" }} v1.0</span>
-      <span class="status-online"><span class="live-dot"></span> System Online &nbsp;|&nbsp; Last Sync: {{ last_sync|default:"Just now" }}</span>
-      <span>Innovation &nbsp;|&nbsp; Efficiency &nbsp;|&nbsp; Excellence</span>
+      <span>{% if company_name %}{{ company_name }}{% endif %}{% if company_name and erp_title %} &nbsp;|&nbsp; {% endif %}{% if erp_title %}{{ erp_title }}{% endif %}</span>
+      <span class="status-online"><span class="live-dot"></span> System Online{% if last_sync %} &nbsp;|&nbsp; Last Sync: {{ last_sync }}{% endif %}</span>
+      {% if company_tagline %}<span>{{ company_tagline }}</span>{% endif %}
     </div>
 
   </div>
 </div>
 
 {% block extra_jss %}
-<script src="../JavaScript/erp_dashboard.js"></script>
+<script src="/JavaScript/erp_dashboard.js"></script>
 {% endblock %}
 {% endblock %}

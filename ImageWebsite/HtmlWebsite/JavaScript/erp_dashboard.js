@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
-       6. LOCAL HIGH-DPI CANVAS CHARTS (Zero External Libraries)
+       6. LOCAL HIGH-DPI CANVAS CHARTS (Zero Fake Fallbacks)
        ========================================================= */
     const dataEl = document.getElementById('erp-chart-data');
     if (!dataEl) return;
@@ -259,6 +259,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return { ctx, width, height };
     };
 
+    const drawEmptyCanvas = (ctx, width, height, text = 'No data available') => {
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = '12px Poppins, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, width / 2, height / 2);
+        ctx.textBaseline = 'alphabetic';
+    };
+
     /* --- A. Production Analytics Line Chart --- */
     const prodCanvas = document.getElementById('productionChart');
     const prodTooltip = document.getElementById('productionTooltip');
@@ -268,43 +278,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawProductionChart = () => {
         if (!prodCanvas) return;
         const { ctx, width, height } = setupCanvas(prodCanvas);
+        const allVals = [...(prodState.target || []), ...(prodState.actual || [])];
+        const peak = Math.max(...allVals, 0);
+
+        if (!allVals.length || peak === 0) {
+            prodPoints = [];
+            drawEmptyCanvas(ctx, width, height, 'No production data for this period');
+            return;
+        }
+
         const pad = { top: 14, right: 16, bottom: 28, left: 42 };
         const w = width - pad.left - pad.right;
         const h = height - pad.top - pad.bottom;
-
-        const allVals = [...prodState.target, ...prodState.actual];
-        const maxVal = Math.max(...allVals, 1000) * 1.12;
+        const maxVal = peak * 1.15;
         const labels = prodState.labels;
         const stepX = labels.length > 1 ? w / (labels.length - 1) : w;
 
         ctx.clearRect(0, 0, width, height);
-
-        // Gridlines & Y labels
         ctx.font = '11px Poppins, sans-serif';
         ctx.fillStyle = '#94a3b8';
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
         ctx.lineWidth = 1;
-        const ticks = 4;
-        for (let i = 0; i <= ticks; i++) {
-            const y = pad.top + (h / ticks) * i;
-            const val = Math.round(maxVal - (maxVal / ticks) * i);
+
+        for (let i = 0; i <= 4; i++) {
+            const y = pad.top + (h / 4) * i;
+            const val = Math.round(maxVal - (maxVal / 4) * i);
             ctx.beginPath();
             ctx.moveTo(pad.left, y);
             ctx.lineTo(width - pad.right, y);
             ctx.stroke();
             ctx.textAlign = 'right';
-            ctx.fillText(val >= 1000 ? `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}K` : `${val}`, pad.left - 8, y + 4);
+            ctx.fillText(val >= 1000 ? `${(val / 1000).toFixed(1)}K` : `${val}`, pad.left - 8, y + 4);
         }
 
-        // X labels
         ctx.textAlign = 'center';
-        labels.forEach((lbl, i) => {
-            ctx.fillText(lbl, pad.left + i * stepX, height - 8);
-        });
+        labels.forEach((lbl, i) => ctx.fillText(lbl, pad.left + i * stepX, height - 8));
 
         const getY = (val) => pad.top + h - (val / maxVal) * h;
 
-        // Actual Area Gradient
         const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + h);
         grad.addColorStop(0, 'rgba(0, 210, 255, 0.28)');
         grad.addColorStop(1, 'rgba(0, 210, 255, 0.0)');
@@ -321,7 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // Target Line (Dashed Purple)
         ctx.save();
         ctx.setLineDash([5, 5]);
         ctx.strokeStyle = '#8b5cf6';
@@ -335,7 +345,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.stroke();
         ctx.restore();
 
-        // Actual Line (Solid Cyan) + Points
         ctx.strokeStyle = '#00d2ff';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -392,19 +401,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawInventoryChart = () => {
         if (!invCanvas) return;
         const { ctx, width, height } = setupCanvas(invCanvas);
+        const values = chartData.inventory.values || [];
+        const labels = chartData.inventory.labels || [];
+        const total = values.reduce((a, b) => a + b, 0);
+
+        if (total <= 0) {
+            invSlices = [];
+            ctx.clearRect(0, 0, width, height);
+            return;
+        }
+
         const cx = width / 2;
         const cy = height / 2;
         const outerR = Math.min(cx, cy) - 4;
         const innerR = outerR * 0.7;
-        const values = chartData.inventory.values;
-        const labels = chartData.inventory.labels;
-        const total = values.reduce((a, b) => a + b, 0) || 1;
 
         ctx.clearRect(0, 0, width, height);
         invSlices = [];
         let startAngle = -Math.PI / 2;
 
         values.forEach((val, idx) => {
+            if (val <= 0) return;
             const sliceAngle = (val / total) * Math.PI * 2;
             const endAngle = startAngle + sliceAngle;
             ctx.beginPath();
@@ -446,32 +463,36 @@ document.addEventListener('DOMContentLoaded', () => {
     /* --- C. Sales Performance Bar Chart --- */
     const salesCanvas = document.getElementById('salesChart');
     const salesTooltip = document.getElementById('salesTooltip');
-    const salesSeries = {
-        current: chartData.sales.values,
-        previous: chartData.sales.values.map((v) => Math.max(8, Math.round(v * 0.84))),
-    };
     let activeSalesKey = 'current';
     let salesBars = [];
 
     const drawSalesChart = () => {
         if (!salesCanvas) return;
         const { ctx, width, height } = setupCanvas(salesCanvas);
-        const pad = { top: 12, right: 10, bottom: 26, left: 32 };
+        const values = chartData.sales[activeSalesKey] || [];
+        const labels = chartData.sales.labels || [];
+        const peak = Math.max(...values, 0);
+
+        if (!values.length || peak === 0) {
+            salesBars = [];
+            drawEmptyCanvas(ctx, width, height, 'No sales recorded for this year');
+            return;
+        }
+
+        const pad = { top: 12, right: 10, bottom: 26, left: 36 };
         const w = width - pad.left - pad.right;
         const h = height - pad.top - pad.bottom;
-        const values = salesSeries[activeSalesKey];
-        const labels = chartData.sales.labels;
-        const maxVal = Math.max(...values, 30) * 1.15;
+        const maxVal = peak * 1.15;
 
         ctx.clearRect(0, 0, width, height);
-        ctx.font = '11px Poppins, sans-serif';
+        ctx.font = '10px Poppins, sans-serif';
         ctx.fillStyle = '#94a3b8';
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
         ctx.lineWidth = 1;
 
         for (let i = 0; i <= 3; i++) {
             const y = pad.top + (h / 3) * i;
-            const val = Math.round(maxVal - (maxVal / 3) * i);
+            const val = (maxVal - (maxVal / 3) * i).toFixed(maxVal < 10 ? 1 : 0);
             ctx.beginPath();
             ctx.moveTo(pad.left, y);
             ctx.lineTo(width - pad.right, y);
@@ -481,28 +502,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const slot = w / labels.length;
-        const barW = Math.min(26, slot * 0.52);
+        const barW = Math.min(20, slot * 0.55);
         salesBars = [];
 
         values.forEach((v, i) => {
             const barH = (v / maxVal) * h;
             const x = pad.left + i * slot + (slot - barW) / 2;
             const y = pad.top + h - barH;
-            const grad = ctx.createLinearGradient(0, y, 0, pad.top + h);
-            grad.addColorStop(0, '#00d2ff');
-            grad.addColorStop(1, '#2563eb');
-
-            const r = Math.min(6, barW / 2, barH);
-            ctx.beginPath();
-            ctx.moveTo(x, pad.top + h);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
-            ctx.lineTo(x + barW - r, y);
-            ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
-            ctx.lineTo(x + barW, pad.top + h);
-            ctx.closePath();
-            ctx.fillStyle = grad;
-            ctx.fill();
+            if (barH > 0) {
+                const grad = ctx.createLinearGradient(0, y, 0, pad.top + h);
+                grad.addColorStop(0, '#00d2ff');
+                grad.addColorStop(1, '#2563eb');
+                const r = Math.min(5, barW / 2, barH);
+                ctx.beginPath();
+                ctx.moveTo(x, pad.top + h);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.lineTo(x + barW - r, y);
+                ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+                ctx.lineTo(x + barW, pad.top + h);
+                ctx.closePath();
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
 
             ctx.fillStyle = '#94a3b8';
             ctx.textAlign = 'center';
@@ -515,11 +537,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!salesBars.length || !salesTooltip) return;
         const rect = salesCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
-        const hit = salesBars.find((b) => mx >= b.x - 6 && mx <= b.x + b.w + 6);
+        const hit = salesBars.find((b) => mx >= b.x - 5 && mx <= b.x + b.w + 5);
         if (hit) {
             salesTooltip.innerHTML = `<strong>${hit.label}</strong>: ₹ ${hit.value} L`;
             salesTooltip.style.left = `${hit.x + hit.w / 2}px`;
-            salesTooltip.style.top = `${hit.y}px`;
+            salesTooltip.style.top = `${Math.max(18, hit.y)}px`;
             salesTooltip.classList.add('visible');
         } else {
             salesTooltip.classList.remove('visible');
@@ -536,30 +558,41 @@ document.addEventListener('DOMContentLoaded', () => {
     /* --- D. Financial Summary Sparkline --- */
     const finCanvas = document.getElementById('financeChart');
     const finTooltip = document.getElementById('financeTooltip');
-    const finSeries = {
-        month: chartData.finance_sparkline,
-        quarter: chartData.finance_sparkline.map((v, i) => Math.round(v * 1.12 + i * 2)),
-    };
     let activeFinKey = 'month';
     let finPoints = [];
 
     const drawFinanceChart = () => {
         if (!finCanvas) return;
         const { ctx, width, height } = setupCanvas(finCanvas);
+        const vals = (chartData.finance && chartData.finance[activeFinKey]) || [];
+
+        if (!vals.length) {
+            finPoints = [];
+            drawEmptyCanvas(ctx, width, height, 'No financial records');
+            return;
+        }
+
         const pad = 8;
-        const vals = finSeries[activeFinKey];
-        const minVal = Math.min(...vals) * 0.85;
-        const maxVal = Math.max(...vals) * 1.08;
+        const minVal = Math.min(...vals);
+        const maxVal = Math.max(...vals);
         const span = maxVal - minVal || 1;
-        const stepX = (width - pad * 2) / Math.max(1, vals.length - 1);
+        const stepX = vals.length > 1 ? (width - pad * 2) / (vals.length - 1) : 0;
 
         ctx.clearRect(0, 0, width, height);
         finPoints = vals.map((v, i) => ({
-            x: pad + i * stepX,
+            x: vals.length > 1 ? pad + i * stepX : width / 2,
             y: height - pad - ((v - minVal) / span) * (height - pad * 2),
             value: v,
             step: i + 1,
         }));
+
+        if (finPoints.length === 1) {
+            ctx.beginPath();
+            ctx.arc(finPoints[0].x, finPoints[0].y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#00e676';
+            ctx.fill();
+            return;
+        }
 
         const grad = ctx.createLinearGradient(0, 0, 0, height);
         grad.addColorStop(0, 'rgba(0, 230, 118, 0.28)');
@@ -585,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rect = finCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const nearest = finPoints.reduce((a, b) => (Math.abs(b.x - mx) < Math.abs(a.x - mx) ? b : a));
-        finTooltip.innerHTML = `Point ${nearest.step}: <strong>₹ ${nearest.value} L</strong>`;
+        finTooltip.innerHTML = `Entry ${nearest.step}: <strong>₹ ${nearest.value} L</strong>`;
         finTooltip.style.left = `${nearest.x}px`;
         finTooltip.style.top = `${nearest.y}px`;
         finTooltip.classList.add('visible');

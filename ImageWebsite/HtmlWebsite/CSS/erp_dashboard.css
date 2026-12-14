@@ -478,9 +478,23 @@
     font-weight: 600;
 }
 
+.kpi-trend.down {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--erp-red);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
 .kpi-trend .erp-icon {
     width: 13px;
     height: 13px;
+}
+
+.kpi-meta {
+    color: var(--erp-muted);
+    font-size: 0.74rem;
 }
 
 /* Middle Grid */
@@ -921,6 +935,12 @@
     font-weight: 600;
 }
 
+.finance-stats .down {
+    color: var(--erp-red);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
 /* HR */
 .hr-stack {
     display: flex;
@@ -1026,6 +1046,15 @@
     font-size: 0.71rem;
     color: var(--erp-muted);
     transition: all 0.2s ease;
+}
+
+.feature-tile.feature-link {
+    text-decoration: none;
+}
+
+.feature-tile strong {
+    font-size: 1.05rem;
+    color: #ffffff;
 }
 
 .feature-tile .erp-icon {
@@ -1162,6 +1191,7 @@
     border: 1px solid rgba(0, 230, 118, 0.35);
 }
 
+/* Empty States */
 .erp-empty-state {
     text-align: center;
     padding: 48px 20px;
@@ -1178,6 +1208,29 @@
 .erp-empty-state h4 {
     margin: 0 0 6px;
     color: #ffffff;
+}
+
+.erp-card-empty {
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    color: var(--erp-muted);
+    font-size: 0.8rem;
+    padding: 16px;
+}
+
+.erp-card-empty p {
+    margin: 0;
+}
+
+.erp-card-empty .erp-icon {
+    width: 26px;
+    height: 26px;
+    color: rgba(0, 210, 255, 0.45);
 }
 
 /* Status Bar */

@@ -6,14 +6,14 @@
   <div class="erp-brand">
     <div class="erp-brand-icon">
       {% if company_logo %}
-        <img src="{{ company_logo }}" alt="{{ company_name|default:'CHW FORGE' }}" class="erp-brand-img">
+        <img src="{{ company_logo }}" alt="{{ company_name }}" class="erp-brand-img">
       {% else %}
         <span class="erp-icon" data-icon="gear"></span>
       {% endif %}
     </div>
     <div class="erp-brand-text">
-      <h2>{{ company_name|default:"CHW FORGE PVT. LTD." }}</h2>
-      <span>{{ company_tagline|default:"Forging a Stronger Tomorrow" }}</span>
+      <h2>{{ company_name }}</h2>
+      {% if company_tagline %}<span>{{ company_tagline }}</span>{% endif %}
     </div>
     <button type="button" class="erp-collapse-btn" id="sidebarCollapseBtn" title="Collapse Sidebar" aria-label="Collapse Sidebar">
       <span class="erp-icon" data-icon="chevrons-left"></span>

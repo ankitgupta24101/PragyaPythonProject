@@ -26,6 +26,12 @@ class ERPCompanySettings(models.Model):
         help_text="Upload ERP hero banner image here"
     )
 
+    is_active = models.BooleanField(default=False, help_text="Check to make this the active ERP company")
+    def save(self, *args, **kwargs):
+        if self.is_active:
+            ERPCompanySettings.objects.exclude(pk=self.pk).update(is_active=False)
+        super().save(*args, **kwargs)
+
     class Meta:
         verbose_name = "ERP Company Settings"
         verbose_name_plural = "ERP Company Settings"

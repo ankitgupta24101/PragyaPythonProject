@@ -8,8 +8,8 @@
 {% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="/CSS/erp_dashboard.css">
-<link rel="stylesheet" href="/CSS/erp_sidebar.css">
+<link rel="stylesheet" href="/CSS/erp_dashboard.css?v={% now 'U' %}">
+<link rel="stylesheet" href="/CSS/erp_sidebar.css?v={% now 'U' %}">
 {% endblock %}
 
 {% block content %}

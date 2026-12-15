@@ -1,6 +1,11 @@
 {% extends "master.html" %}
 {% load string_utils %}
-{% block title %}{% if module_title %}{{ module_title }} | {% endif %}{% if erp_title %}{{ erp_title }} | {% endif %}Cognilume{% endblock %}
+{% block title %}ERP Dashboard | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Cognilume ERP helps businesses manage inventory, sales, purchases, finance, HR, and daily operations from one unified dashboard.{% endblock %}
+{% block keywords %}Cognilume ERP, ERP software, ERP dashboard, business management system, inventory management, sales and finance, HR and payroll{% endblock %}
+{% block og_title %}ERP Dashboard | Cognilume{% endblock %}
+{% block og_description %}Cognilume ERP helps businesses manage inventory, sales, purchases, finance, HR, and daily operations from one unified dashboard.{% endblock %}
+{% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="/CSS/erp_dashboard.css">

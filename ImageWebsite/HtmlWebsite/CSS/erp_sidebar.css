@@ -152,6 +152,12 @@
     display: none;
 }
 
+/* Strictly separate Manager and Employee sidebar views */
+.erp-sidebar[data-active-role="manager"] .erp-nav-group[data-role-group="employee"],
+.erp-sidebar[data-active-role="employee"] .erp-nav-group[data-role-group="manager"] {
+    display: none;
+}
+
 .erp-nav-label {
     font-size: 0.66rem;
     text-transform: uppercase;
@@ -375,4 +381,46 @@
         padding: 11px 12px;
         font-size: 0.88rem;
     }
+}
+
+/* ===== COMING SOON TOAST ===== */
+.erp-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 24px;
+    max-width: calc(100vw - 32px);
+    background: rgba(7, 13, 31, 0.96);
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    border-left: 3px solid var(--erp-cyan, #00d2ff);
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 20px rgba(0, 210, 255, 0.22);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.erp-toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+}
+
+.erp-toast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--erp-cyan, #00d2ff);
+    box-shadow: 0 0 8px var(--erp-cyan, #00d2ff);
+    flex-shrink: 0;
 }

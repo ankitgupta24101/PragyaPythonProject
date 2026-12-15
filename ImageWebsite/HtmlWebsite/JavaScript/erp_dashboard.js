@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let redrawAllCharts = () => { };
 
     /* =========================================================
-       1. LOCAL VECTOR ICON LIBRARY (Zero External CDN)
+1. LOCAL VECTOR ICON LIBRARY (Zero External CDN)
        ========================================================= */
     const SVG_ICONS = {
         gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
-       2. HERO BACKGROUND & PROGRESS BARS (Zero Inline Styles)
+2. HERO BACKGROUND & PROGRESS BARS (Zero Inline Styles)
        ========================================================= */
     const hero = document.querySelector('.erp-hero[data-bg]');
     if (hero) {
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
-       3. RESPONSIVE SIDEBAR (Full-Height Sync + Collapse + Drawer)
+3. RESPONSIVE SIDEBAR (Full-Height Sync + Collapse + Drawer)
        ========================================================= */
     const root = document.getElementById('erpRoot');
     const sidebar = document.getElementById('erpSidebar');
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
-       4. GLOBAL SEARCH (Ctrl + K + Live Sidebar/Table Filter)
+4. GLOBAL SEARCH (Ctrl + K + Live Sidebar/Table Filter)
        ========================================================= */
     const searchInput = document.getElementById('erpGlobalSearch');
     document.addEventListener('keydown', (e) => {
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
-       5. FULLSCREEN, NOTIFICATIONS JUMP & ROLE TOGGLE
+5. FULLSCREEN, NOTIFICATIONS, ROLE TOGGLE & COMING SOON TOAST
        ========================================================= */
     document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
         if (!document.fullscreenElement) {
@@ -227,21 +227,67 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const roleToggleBtn = document.getElementById('roleToggleBtn');
-    let isManagerView = true;
-    roleToggleBtn?.addEventListener('click', () => {
-        isManagerView = !isManagerView;
+    const applyRoleView = (role) => {
+        const activeRole = role === 'employee' ? 'employee' : 'manager';
+        const isManagerView = activeRole === 'manager';
+
+        if (sidebar) {
+            sidebar.dataset.activeRole = activeRole;
+        }
+
         document.querySelectorAll('[data-role-group="manager"]').forEach((group) => {
             group.classList.toggle('hidden-group', !isManagerView);
         });
+        document.querySelectorAll('[data-role-group="employee"]').forEach((group) => {
+            group.classList.toggle('hidden-group', isManagerView);
+        });
+
         document.getElementById('managerInsightsCard')?.classList.toggle('dimmed-card', !isManagerView);
-        const label = roleToggleBtn.querySelector('.nav-text');
+
+        const label = roleToggleBtn?.querySelector('.nav-text');
         if (label) {
             label.textContent = isManagerView ? 'Switch to Employee View' : 'Switch to Manager View';
         }
+
+        localStorage.setItem('erpActiveRole', activeRole);
+    };
+
+    // Initialize saved view (defaults to manager, hiding Employee Portal)
+    applyRoleView(localStorage.getItem('erpActiveRole') || 'manager');
+
+    roleToggleBtn?.addEventListener('click', () => {
+        const currentRole = sidebar?.dataset.activeRole === 'employee' ? 'employee' : 'manager';
+        applyRoleView(currentRole === 'manager' ? 'employee' : 'manager');
+    });
+
+    // Coming Soon toast (blocks home redirect on placeholder links)
+    const comingSoonToast = document.getElementById('erpComingSoonToast');
+    const comingSoonText = document.getElementById('erpComingSoonText');
+    let toastTimer = null;
+
+    const showComingSoonToast = (moduleName) => {
+        if (!comingSoonToast || !comingSoonText) return;
+        comingSoonText.textContent = moduleName ? `${moduleName} — Coming Soon!` : 'Coming Soon!';
+        comingSoonToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            comingSoonToast.classList.remove('show');
+        }, 3000);
+    };
+
+    document.querySelectorAll('#erpSidebar a[data-coming-soon], #erpSidebar a[href="/"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const label =
+                link.getAttribute('data-coming-soon') ||
+                link.getAttribute('data-label') ||
+                link.textContent.trim();
+            showComingSoonToast(label);
+        });
     });
 
     /* =========================================================
-       6. LOCAL HIGH-DPI CANVAS CHARTS (Zero Fake Fallbacks)
+6. LOCAL HIGH-DPI CANVAS CHARTS (Zero Fake Fallbacks)
        ========================================================= */
     const dataEl = document.getElementById('erp-chart-data');
     if (!dataEl) return;

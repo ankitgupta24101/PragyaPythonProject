@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hero = document.querySelector('.erp-hero[data-bg]');
     if (hero) {
         const bgUrl = hero.getAttribute('data-bg');
-        hero.style.backgroundImage = `linear-gradient(90deg, rgba(3,6,19,0.92), rgba(7,12,27,0.72)), url("${bgUrl}")`;
+        hero.style.backgroundImage = `url("${bgUrl}")`;
     }
 
     requestAnimationFrame(() => {

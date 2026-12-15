@@ -3,6 +3,7 @@ from django.views.static import serve
 from django.http import HttpResponse
 import os
 from . import views
+from django.views.generic import RedirectView
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -45,7 +46,13 @@ urlpatterns = [
     path("robots.txt", views.robots_txt, name="robots"),
     path("ads.txt", views.ads_txt, name="ads"),
     path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
-    path('erp/', views.erp_dashboard, name='erp_dashboard'),
-    path('erp/module/<slug:module_slug>/', views.erp_module_view, name='erp_module_detail'),
-    path('erp/api/analytics/', views.erp_analytics_api, name='erp_analytics_api'),
+    # New ERP URLs
+    path('erp-dashboard/', views.erp_dashboard, name='erp_dashboard'),
+    path('erp-dashboard/module/<slug:module_slug>/', views.erp_module_view, name='erp_module_detail'),
+    path('erp-dashboard/api/analytics/', views.erp_analytics_api, name='erp_analytics_api'),
+
+    # 301 Redirects from old /erp/ URLs
+    path('erp/', RedirectView.as_view(pattern_name='erp_dashboard', permanent=True, query_string=True)),
+    path('erp/module/<slug:module_slug>/', RedirectView.as_view(pattern_name='erp_module_detail', permanent=True, query_string=True)),
+    path('erp/api/analytics/', RedirectView.as_view(pattern_name='erp_analytics_api', permanent=True, query_string=True)),
 ]

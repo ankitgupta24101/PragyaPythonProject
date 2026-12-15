@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('analyticsPeriod')?.addEventListener('change', async (e) => {
         try {
-            const resp = await fetch(`/erp/api/analytics/?period=${e.target.value}`);
+            const resp = await fetch(`/erp-dashboard/api/analytics/?period=${e.target.value}`);
             if (!resp.ok) return;
             prodState = await resp.json();
             drawProductionChart();
@@ -525,7 +525,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const pad = { top: 12, right: 10, bottom: 26, left: 36 };
+        const isTight = (width - 46) / labels.length < 28;
+        const pad = { top: 12, right: 10, bottom: isTight ? 34 : 26, left: 36 };
         const w = width - pad.left - pad.right;
         const h = height - pad.top - pad.bottom;
         const maxVal = peak * 1.15;
@@ -572,9 +573,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.fill();
             }
 
+            ctx.save();
             ctx.fillStyle = '#94a3b8';
-            ctx.textAlign = 'center';
-            ctx.fillText(labels[i], x + barW / 2, height - 8);
+            if (isTight) {
+                ctx.font = '9px Poppins, sans-serif';
+                ctx.translate(x + barW / 2 + 2, pad.top + h + 7);
+                ctx.rotate(-Math.PI / 3.6);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labels[i], 0, 0);
+            } else {
+                ctx.font = '10px Poppins, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(labels[i], x + barW / 2, height - 8);
+            }
+            ctx.restore();
+
             salesBars.push({ x, y, w: barW, h: barH, label: labels[i], value: v });
         });
     };

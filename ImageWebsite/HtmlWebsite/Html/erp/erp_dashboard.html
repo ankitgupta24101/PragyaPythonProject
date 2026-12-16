@@ -10,6 +10,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="../CSS/erp/erp_dashboard.css?v={% now 'U' %}">
 <link rel="stylesheet" href="../CSS/erp/erp_sidebar.css?v={% now 'U' %}">
+<link rel="stylesheet" href="../CSS/erp/erp_production.css?v={% now 'U' %}">
 {% endblock %}
 
 {% block content %}
@@ -54,6 +55,9 @@
 
     {% if active_module %}
     <!-- ===== SUB-MODULE DATA EXPLORER VIEW ===== -->
+    {% if active_module == 'production' %}
+      {% include 'erp/erp_production.html' %}
+    {% else %}
     <section class="erp-card erp-module-panel">
       <div class="card-header">
         <div class="card-title-group">
@@ -98,7 +102,7 @@
       </div>
       {% endif %}
     </section>
-
+    {% endif %}
     {% else %}
     <!-- ===== MAIN ERP DASHBOARD ===== -->
 
@@ -450,5 +454,6 @@
 
 {% block extra_jss %}
 <script src="../JavaScript/erp/erp_dashboard.js"></script>
+<script src="../JavaScript/erp/erp_production.js"></script>
 {% endblock %}
 {% endblock %}

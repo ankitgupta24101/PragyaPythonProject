@@ -1570,6 +1570,81 @@ def erp_dashboard(request):
     return render(request, 'erp/erp_dashboard.html', context)
 
 
+ERP_PRODUCTION_STAGE_META = {
+    'RAW_MATERIAL': ('muted', 1),
+    'FORGING': ('cyan', 2),
+    'HEAT_TREATMENT': ('amber', 3),
+    'QUALITY_CHECK': ('purple', 4),
+    'READY_DISPATCH': ('green', 5),
+}
+
+
+def _build_production_module_context():
+    orders = list(ERPProductionOrder.objects.all().order_by('-id')[:50])
+    module_rows = []
+    stage_filter_map = {}
+
+    total_target = 0
+    total_produced = 0
+    ready_count = 0
+    active_count = 0
+
+    for o in orders:
+        target = o.target_quantity or 0
+        produced = o.produced_quantity or 0
+        pct = o.completion_percentage or 0
+
+        status_key = str(o.current_stage or 'RAW_MATERIAL').upper()
+        status_label = o.get_current_stage_display()
+        tone, _ = ERP_PRODUCTION_STAGE_META.get(status_key, ('cyan', 99))
+
+        total_target += target
+        total_produced += produced
+        if o.is_completed or status_key == 'READY_DISPATCH':
+            ready_count += 1
+        else:
+            active_count += 1
+
+        stage_filter_map[status_key] = status_label
+
+        module_rows.append({
+            'code': o.order_number,
+            'title': o.product_name,
+            'subtitle': (
+                f"Raw {o.raw_material_pct}% · Forge {o.forging_pct}% · "
+                f"Heat {o.heat_treatment_pct}% · QC {o.quality_check_pct}%"
+            ),
+            'metrics': [
+                {'label': 'Target Qty', 'value': f"{target:,} pcs"},
+                {'label': 'Produced', 'value': f"{produced:,} pcs"},
+            ],
+            'progress': pct,
+            'status_key': status_key,
+            'status_label': status_label,
+            'status_tone': tone,
+            'date': getattr(o, 'updated_at', None) or o.start_date,
+        })
+
+    avg_pct = round((total_produced / total_target) * 100) if total_target else 0
+
+    status_filters = sorted(
+        stage_filter_map.items(),
+        key=lambda item: ERP_PRODUCTION_STAGE_META.get(item[0], ('cyan', 99))[1],
+    )
+
+    return {
+        'module_columns': ['Order / Item', 'Target Qty', 'Produced', 'Progress', 'Stage', 'Date'],
+        'module_rows': module_rows,
+        'module_stats': [
+            {'label': 'Total Orders', 'value': len(module_rows), 'tone': 'cyan'},
+            {'label': 'In Production', 'value': active_count, 'tone': 'amber'},
+            {'label': 'Ready to Dispatch', 'value': ready_count, 'tone': 'green'},
+            {'label': 'Overall Output', 'value': f"{avg_pct}%", 'tone': 'purple'},
+        ],
+        'status_filters': status_filters,
+    }
+
+
 @never_cache
 def erp_module_view(request, module_slug):
     module_map = {
@@ -1591,8 +1666,13 @@ def erp_module_view(request, module_slug):
         **_get_erp_shell_context(request),
         'active_module': module_slug,
         'module_title': title,
-        'records': model_cls.objects.all()[:50],
     }
+
+    if module_slug == 'production':
+        context.update(_build_production_module_context())
+    else:
+        context['records'] = model_cls.objects.all()[:50]
+
     return render(request, 'erp/erp_dashboard.html', context)
 
 

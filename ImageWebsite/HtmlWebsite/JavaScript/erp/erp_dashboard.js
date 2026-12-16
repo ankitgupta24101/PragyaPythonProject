@@ -206,9 +206,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const label = (link.getAttribute('data-label') || link.textContent).toLowerCase();
             link.classList.toggle('filtered-out', Boolean(q) && !label.includes(q));
         });
-        document.querySelectorAll('#erpModuleTable tbody tr').forEach((row) => {
-            row.style.display = !q || row.textContent.toLowerCase().includes(q) ? '' : 'none';
-        });
+        if (!document.getElementById('erpStatusFilters')) {
+            document.querySelectorAll('#erpModuleTable tbody tr').forEach((row) => {
+                row.style.display = !q || row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
     });
 
     /* =========================================================

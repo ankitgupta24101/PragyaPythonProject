@@ -8,14 +8,14 @@
 {% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="/CSS/erp_dashboard.css?v={% now 'U' %}">
-<link rel="stylesheet" href="/CSS/erp_sidebar.css?v={% now 'U' %}">
+<link rel="stylesheet" href="../CSS/erp/erp_dashboard.css?v={% now 'U' %}">
+<link rel="stylesheet" href="../CSS/erp/erp_sidebar.css?v={% now 'U' %}">
 {% endblock %}
 
 {% block content %}
 <div class="erp-shell" id="erpRoot">
 
-  {% include "erp_sidebar.html" %}
+  {% include 'erp/erp_sidebar.html' %}
 
   <!-- ===== MAIN WORKSPACE ===== -->
   <div class="erp-main">
@@ -449,6 +449,6 @@
 </div>
 
 {% block extra_jss %}
-<script src="/JavaScript/erp_dashboard.js"></script>
+<script src="../JavaScript/erp/erp_dashboard.js"></script>
 {% endblock %}
 {% endblock %}

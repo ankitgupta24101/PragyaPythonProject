@@ -1567,7 +1567,7 @@ def erp_dashboard(request):
         cache.set('erp_dashboard_data', cached_erp, 86400)
 
     context = {**cached_erp, **_get_erp_shell_context(request)}
-    return render(request, 'erp_dashboard.html', context)
+    return render(request, 'erp/erp_dashboard.html', context)
 
 
 @never_cache
@@ -1593,7 +1593,7 @@ def erp_module_view(request, module_slug):
         'module_title': title,
         'records': model_cls.objects.all()[:50],
     }
-    return render(request, 'erp_dashboard.html', context)
+    return render(request, 'erp/erp_dashboard.html', context)
 
 
 def erp_analytics_api(request):

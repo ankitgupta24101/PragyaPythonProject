@@ -48,8 +48,11 @@ urlpatterns = [
     path('privacy-policy/', views.privacy_policy_view, name='privacy_policy'),
     # New ERP URLs
     path('erp-dashboard/', views.erp_dashboard, name='erp_dashboard'),
-    path('erp-dashboard/module/<slug:module_slug>/', views.erp_module_view, name='erp_module_detail'),
     path('erp-dashboard/api/analytics/', views.erp_analytics_api, name='erp_analytics_api'),
+    path('erp-dashboard/production/', views.erp_production_view, name='erp_production'),
+    path('erp-dashboard/inventory/', views.erp_inventory_view, name='erp_inventory'),
+    path('erp-dashboard/purchase/', views.erp_purchase_view, name='erp_purchase'),
+    path('erp-dashboard/<slug:module_slug>/', views.erp_module_view, name='erp_module_detail'),
 
     # 301 Redirects from old /erp/ URLs
     path('erp/', RedirectView.as_view(pattern_name='erp_dashboard', permanent=True, query_string=True)),

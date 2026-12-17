@@ -1,0 +1,1206 @@
+/* =========================================================
+   1. PURCHASE HEADER CARD
+   ========================================================= */
+.po-header-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.po-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.po-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.po-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--erp-muted);
+    text-align: left;
+}
+
+/* =========================================================
+   2. 4-CARD PROCUREMENT KPI STRIP
+   ========================================================= */
+.po-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.po-kpi-tile {
+    position: relative;
+    overflow: hidden;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 11px 14px 11px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.po-kpi-tile:hover {
+    border-color: rgba(0, 210, 255, 0.28);
+    transform: translateY(-1px);
+}
+
+.po-kpi-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--erp-cyan);
+}
+
+.po-kpi-tile.green::before {
+    background: var(--erp-green);
+}
+
+.po-kpi-tile.amber::before {
+    background: var(--erp-amber);
+}
+
+.po-kpi-tile.purple::before {
+    background: var(--erp-purple);
+}
+
+.po-kpi-tile.red::before {
+    background: var(--erp-red);
+}
+
+.po-kpi-tile span {
+    font-size: 0.7rem;
+    color: var(--erp-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+}
+
+.po-kpi-tile strong {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.po-kpi-tile small {
+    font-size: 0.69rem;
+    color: var(--erp-muted);
+}
+
+/* =========================================================
+   3. INTERACTIVE ORDER FULFILLMENT MIX BAR
+   ========================================================= */
+.po-mix-box {
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.po-mix-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.po-mix-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--erp-muted);
+}
+
+.po-mix-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.po-legend-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.po-legend-btn strong {
+    color: #ffffff;
+}
+
+.po-legend-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.dot.green {
+    background: var(--erp-green);
+}
+
+.dot.red {
+    background: var(--erp-red);
+}
+
+.dot.muted {
+    background: var(--erp-muted);
+}
+
+.po-mix-bar {
+    display: flex;
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    gap: 2px;
+}
+
+.po-mix-seg {
+    width: 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.po-mix-seg:hover {
+    opacity: 0.85;
+}
+
+.po-mix-seg.cyan {
+    background: var(--erp-cyan);
+}
+
+.po-mix-seg.green {
+    background: var(--erp-green);
+}
+
+.po-mix-seg.amber {
+    background: var(--erp-amber);
+}
+
+.po-mix-seg.purple {
+    background: var(--erp-purple);
+}
+
+.po-mix-seg.red {
+    background: var(--erp-red);
+}
+
+.po-mix-seg.muted {
+    background: var(--erp-muted);
+}
+
+/* =========================================================
+   4. VIEW TABS & FILTER TOOLBAR
+   ========================================================= */
+.po-view-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    align-self: flex-start;
+}
+
+.po-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.po-tab-btn .erp-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.po-tab-btn b {
+    font-size: 0.68rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--erp-text);
+}
+
+.po-tab-btn:hover {
+    color: #ffffff;
+}
+
+.po-tab-btn.active {
+    background: rgba(0, 210, 255, 0.14);
+    border-color: rgba(0, 210, 255, 0.35);
+    color: var(--erp-cyan);
+}
+
+.po-tab-btn.active b {
+    background: rgba(0, 210, 255, 0.22);
+    color: var(--erp-cyan);
+}
+
+.po-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.po-toolbar[hidden] {
+    display: none;
+}
+
+.po-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.po-filter-chip {
+    background: var(--erp-surface);
+    border: 1px solid var(--erp-border);
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.po-filter-chip:hover {
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+}
+
+.po-filter-chip.active {
+    background: rgba(0, 210, 255, 0.16);
+    border-color: var(--erp-cyan);
+    color: var(--erp-cyan);
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.18);
+}
+
+.po-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.po-select {
+    min-height: 31px;
+    padding: 5px 10px;
+}
+
+.po-tab-btn:focus-visible,
+.po-filter-chip:focus-visible,
+.po-legend-btn:focus-visible,
+.po-reset-btn:focus-visible,
+.po-vendor-jump:focus-visible,
+.po-modal-close:focus-visible,
+.po-row:focus-visible {
+    outline: 2px solid var(--erp-cyan);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   5. PURCHASE ORDERS TABLE (DESKTOP)
+   ========================================================= */
+.po-table-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.po-table-card[hidden],
+.po-vendors-section[hidden] {
+    display: none;
+}
+
+.po-responsive-table .col-index,
+.po-responsive-table .cell-index {
+    width: 44px;
+    color: var(--erp-muted);
+    font-weight: 600;
+}
+
+.po-row {
+    cursor: pointer;
+}
+
+.po-row.is-overdue td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-red);
+}
+
+.cell-po,
+.cell-item {
+    min-width: 190px;
+}
+
+.po-code {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--erp-cyan);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.po-vendor {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.po-item-name {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.po-meta {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+    margin-top: 2px;
+}
+
+.po-date {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.text-overdue {
+    color: #f87171;
+    font-weight: 600;
+}
+
+.po-overdue-tag {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    background: rgba(239, 68, 68, 0.16);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.po-overdue-tag[hidden] {
+    display: none;
+}
+
+.po-amount {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+/* Status Pill Tones */
+.erp-status-pill.tone-green {
+    background: rgba(0, 230, 118, 0.14);
+    color: var(--erp-green);
+    border-color: rgba(0, 230, 118, 0.35);
+}
+
+.erp-status-pill.tone-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--erp-amber);
+    border-color: rgba(245, 158, 11, 0.38);
+}
+
+.erp-status-pill.tone-purple {
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+    border-color: rgba(139, 92, 246, 0.42);
+}
+
+.erp-status-pill.tone-red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.erp-status-pill.tone-muted {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* Empty Filter Result State */
+.po-no-matches {
+    text-align: center;
+    padding: 42px 20px;
+    color: var(--erp-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.po-no-matches[hidden] {
+    display: none;
+}
+
+.po-no-matches h4 {
+    margin: 4px 0 0;
+    color: #ffffff;
+}
+
+.po-no-matches p {
+    margin: 0 0 6px;
+    font-size: 0.8rem;
+}
+
+.po-reset-btn {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--erp-cyan);
+    background: rgba(0, 210, 255, 0.12);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.po-reset-btn:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   6. VENDOR DIRECTORY GRID (TAB 2)
+   ========================================================= */
+.po-vendor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.po-vendor-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.po-vendor-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.po-vendor-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.22), rgba(139, 92, 246, 0.22));
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    color: var(--erp-cyan);
+    font-weight: 800;
+    font-size: 0.96rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.po-vendor-id {
+    flex: 1;
+    min-width: 0;
+}
+
+.po-vendor-id h3 {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.po-vendor-id small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.po-vendor-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.po-vendor-metrics span {
+    display: block;
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--erp-muted);
+}
+
+.po-vendor-metrics strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #ffffff;
+    margin-top: 2px;
+}
+
+.po-vendor-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.po-vendor-contact span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-wrap: anywhere;
+}
+
+.po-vendor-contact .erp-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--erp-cyan);
+}
+
+.po-vendor-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.po-vendor-rating {
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.po-vendor-rating strong {
+    color: var(--erp-amber);
+}
+
+.po-vendor-jump {
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.po-vendor-jump:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   7. QUICK-INSPECT PO DETAIL MODAL
+   ========================================================= */
+.po-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(2, 6, 20, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.po-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.po-modal {
+    width: 100%;
+    max-width: 500px;
+    background: linear-gradient(180deg, #0d1530 0%, #070c1b 100%);
+    border: 1px solid var(--erp-border-strong);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 210, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.22s ease;
+}
+
+.po-modal-backdrop.open .po-modal {
+    transform: translateY(0) scale(1);
+}
+
+.po-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.po-modal-head h3 {
+    margin: 3px 0 0;
+    font-size: 1.06rem;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.po-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--erp-border);
+    background: var(--erp-surface);
+    color: var(--erp-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.po-modal-close:hover {
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+}
+
+.po-modal-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Modal 3-Step Timeline */
+.po-modal-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: relative;
+    padding: 8px 0 2px;
+}
+
+.po-modal-stepper::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: rgba(148, 163, 184, 0.25);
+}
+
+.po-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--erp-muted);
+    font-size: 0.72rem;
+}
+
+.po-step-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--erp-surface);
+    border: 2px solid var(--erp-muted);
+}
+
+.po-step.done .po-step-dot {
+    background: var(--erp-green);
+    border-color: var(--erp-green);
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.45);
+}
+
+.po-step.active .po-step-dot {
+    background: var(--erp-cyan);
+    border-color: var(--erp-cyan);
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.55);
+}
+
+.po-step.done small,
+.po-step.active small {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.po-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.po-modal-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.po-stat-wide {
+    grid-column: 1 / -1;
+}
+
+.po-modal-stat span {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-muted);
+}
+
+.po-modal-stat strong {
+    font-size: 0.94rem;
+    color: #ffffff;
+}
+
+.po-modal-notes {
+    background: rgba(0, 210, 255, 0.05);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.po-modal-notes[hidden] {
+    display: none;
+}
+
+.po-modal-notes span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-cyan);
+    margin-bottom: 3px;
+}
+
+.po-modal-notes p {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+}
+
+.po-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.po-modal-footer strong {
+    color: #e2e8f0;
+}
+
+/* =========================================================
+   8. RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1200px) {
+    .po-vendor-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+
+    .po-responsive-table th,
+    .po-responsive-table td {
+        padding: 12px;
+    }
+
+    .cell-po,
+    .cell-item {
+        min-width: 165px;
+    }
+}
+
+@media (max-width: 900px) {
+    .po-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Mobile Card Layout */
+@media (max-width: 768px) {
+    .po-header-card {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    /* Row 1: Dashboard (left) + Record Badge (right) | Row 2: Full-width title */
+    .po-top-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .po-title-wrap {
+        display: contents;
+    }
+
+    .po-header-card .erp-back-btn {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        padding: 6px 11px;
+        font-size: 0.74rem;
+    }
+
+    .po-header-card .erp-count-badge {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        padding: 4px 10px;
+        font-size: 0.72rem;
+    }
+
+    .po-title-wrap>div {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .po-header-card .erp-module-heading {
+        font-size: 1.18rem;
+    }
+
+    .po-sub {
+        font-size: 0.74rem;
+    }
+
+    .po-kpi-strip {
+        gap: 8px;
+    }
+
+    .po-kpi-tile {
+        padding: 9px 10px 9px 13px;
+        border-radius: 9px;
+    }
+
+    .po-kpi-tile span {
+        font-size: 0.62rem;
+    }
+
+    .po-kpi-tile strong {
+        font-size: 1.1rem;
+    }
+
+    .po-mix-box {
+        padding: 10px 12px;
+    }
+
+    .po-mix-legend {
+        gap: 8px;
+    }
+
+    .po-legend-btn {
+        font-size: 0.7rem;
+    }
+
+    /* Full-width 2-Column Tabs on Phone */
+    .po-view-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .po-tab-btn {
+        justify-content: center;
+        padding: 8px 8px;
+        font-size: 0.74rem;
+    }
+
+    /* Swipeable Filter Strip + Controls Row */
+    .po-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .po-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .po-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .po-filter-chip {
+        flex: 0 0 auto;
+        font-size: 0.72rem;
+        padding: 5px 11px;
+    }
+
+    .po-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .po-select {
+        width: 100%;
+    }
+
+    /* Floating Mobile Purchase Order Cards */
+    .po-table-card,
+    .po-table-card:hover {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .po-table-card .erp-table-wrap {
+        overflow: visible;
+    }
+
+    .po-responsive-table thead {
+        display: none;
+    }
+
+    .po-responsive-table,
+    .po-responsive-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .po-responsive-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        background: linear-gradient(180deg, rgba(13, 21, 48, 0.95), rgba(8, 13, 30, 0.98));
+        border: 1px solid rgba(0, 210, 255, 0.16);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    .po-responsive-table tbody tr.is-overdue {
+        border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .po-row.is-overdue td:first-child {
+        box-shadow: none;
+    }
+
+    .po-responsive-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .po-responsive-table td {
+        padding: 0;
+        border: none;
+        min-width: 0;
+    }
+
+    .po-responsive-table .cell-index {
+        display: none;
+    }
+
+    .po-responsive-table .cell-po {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .po-vendor {
+        font-size: 0.95rem;
+        line-height: 1.3;
+    }
+
+    .po-responsive-table .cell-item {
+        grid-column: 1 / -1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 9px;
+        padding: 8px 10px;
+    }
+
+    .po-responsive-table .cell-order-date,
+    .po-responsive-table .cell-delivery {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 9px;
+        padding: 8px 10px;
+    }
+
+    .po-responsive-table .cell-item::before,
+    .po-responsive-table .cell-order-date::before,
+    .po-responsive-table .cell-delivery::before,
+    .po-responsive-table .cell-amount::before {
+        content: attr(data-label);
+        font-size: 0.6rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--erp-muted);
+    }
+
+    /* Footer Row: Amount (left) + Status Pill (right) */
+    .po-responsive-table .cell-amount {
+        order: 1;
+        grid-column: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-self: center;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .po-responsive-table .cell-status {
+        order: 2;
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        align-self: center;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .po-vendor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Bottom-Sheet Modal on Phone */
+    .po-modal-backdrop {
+        align-items: flex-end;
+        padding: 10px;
+    }
+
+    .po-modal {
+        border-radius: 16px 16px 12px 12px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .po-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .po-responsive-table tbody tr {
+        padding: 12px;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .po-responsive-table .cell-amount,
+    .po-responsive-table .cell-status {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        border-top: none;
+        padding-top: 0;
+    }
+
+    .po-modal-grid {
+        grid-template-columns: 1fr;
+    }
+}

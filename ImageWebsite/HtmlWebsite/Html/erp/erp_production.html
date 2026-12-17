@@ -1,3 +1,17 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Track live production orders, target vs. produced output, batch progress, and stage workflows in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Production, Production Planning, Job Work Tracking, Manufacturing ERP, Order Management{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track live production orders, completion metrics, and stage workflows in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="../CSS/erp/erp_production.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
 <!-- Module Header Card -->
 <section class="erp-card erp-module-header-card">
     <div class="erp-module-top">
@@ -98,3 +112,9 @@
     </div>
     {% endif %}
 </section>
+
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="../JavaScript/erp/erp_production.js?v={% now 'U' %}"></script>
+{% endblock %}

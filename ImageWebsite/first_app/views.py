@@ -1646,7 +1646,423 @@ def _build_production_module_context():
 
 
 @never_cache
+def erp_production_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'production',
+        'module_title': 'Production Planning & Job Work',
+        **_build_production_module_context(),
+    }
+    return render(request, 'erp/erp_production.html', context)
+
+ERP_INVENTORY_CATEGORY_META = {
+    'RAW': ('Raw Material', 'cyan', 1),
+    'WIP': ('In Process (WIP)', 'purple', 2),
+    'FINISHED': ('Finished Goods', 'amber', 3),
+}
+
+
+def _build_inventory_module_context():
+    items = list(ERPInventoryItem.objects.all().order_by('category', 'id'))
+    total_value_raw = sum((Decimal(item.total_value or 0) for item in items), Decimal('0'))
+    total_value_float = float(total_value_raw)
+    total_lakhs = round(total_value_float / 100000, 2)
+
+    raw_val = sum((Decimal(i.total_value or 0) for i in items if i.category == 'RAW'), Decimal('0'))
+    wip_val = sum((Decimal(i.total_value or 0) for i in items if i.category == 'WIP'), Decimal('0'))
+    fin_val = sum((Decimal(i.total_value or 0) for i in items if i.category == 'FINISHED'), Decimal('0'))
+
+    if total_value_float > 0:
+        raw_pct = round(float(raw_val) / total_value_float * 100)
+        wip_pct = round(float(wip_val) / total_value_float * 100)
+        fin_pct = max(0, 100 - raw_pct - wip_pct)
+    else:
+        raw_pct = wip_pct = fin_pct = 0
+
+    category_counts = {'RAW': 0, 'WIP': 0, 'FINISHED': 0}
+    inventory_rows = []
+    low_stock_count = 0
+    out_of_stock_count = 0
+
+    for item in items:
+        cat_key = str(getattr(item, 'category', 'RAW') or 'RAW').upper()
+        default_label, cat_tone, _ = ERP_INVENTORY_CATEGORY_META.get(cat_key, (cat_key, 'cyan', 99))
+        cat_label = item.get_category_display() if hasattr(item, 'get_category_display') else default_label
+        category_counts[cat_key] = category_counts.get(cat_key, 0) + 1
+
+        sku = (
+            getattr(item, 'sku', None)
+            or getattr(item, 'item_code', None)
+            or f"INV-{item.id:03d}"
+        )
+        name = getattr(item, 'name', None) or getattr(item, 'item_name', None) or str(item)
+        unit = getattr(item, 'unit', '') or ''
+        qty = float(getattr(item, 'quantity', getattr(item, 'current_stock', 0)) or 0)
+        reorder = float(getattr(item, 'reorder_level', getattr(item, 'min_stock', 0)) or 0)
+        item_val = float(getattr(item, 'total_value', 0) or 0)
+        unit_price = float(getattr(item, 'unit_price', getattr(item, 'cost_per_unit', 0)) or 0)
+        if unit_price == 0 and qty > 0 and item_val > 0:
+            unit_price = item_val / qty
+
+        is_low = bool(getattr(item, 'is_low_stock', False))
+        if qty <= 0:
+            out_of_stock_count += 1
+            low_stock_count += 1
+            status_label, status_tone = 'Out of Stock', 'red'
+            health_pct = 0
+        elif is_low:
+            low_stock_count += 1
+            status_label, status_tone = 'Low Stock', 'amber'
+            health_pct = min(48, max(12, round((qty / reorder) * 50))) if reorder > 0 else 30
+        else:
+            status_label, status_tone = 'In Stock', 'green'
+            health_pct = min(100, max(55, round((qty / (reorder * 2)) * 100))) if reorder > 0 else 100
+
+        share_pct = round((item_val / total_value_float) * 100, 1) if total_value_float > 0 else 0
+        qty_str = f"{qty:,.2f}".rstrip('0').rstrip('.')
+        reorder_str = f"{reorder:,.2f}".rstrip('0').rstrip('.') if reorder > 0 else ''
+        location = (
+            getattr(item, 'warehouse', None)
+            or getattr(item, 'location', None)
+            or getattr(item, 'storage_bin', None)
+            or 'Main Store'
+        )
+        updated = (
+            getattr(item, 'updated_at', None)
+            or getattr(item, 'last_updated', None)
+            or getattr(item, 'created_at', None)
+        )
+
+        inventory_rows.append({
+            'sku': sku,
+            'name': name,
+            'category_key': cat_key,
+            'category_label': cat_label,
+            'category_tone': cat_tone,
+            'qty_num': qty,
+            'qty_display': f"{qty_str} {unit}".strip(),
+            'reorder_display': f"{reorder_str} {unit}".strip() if reorder_str else '',
+            'unit_rate_display': f"₹ {unit_price:,.2f}" if unit_price else '—',
+            'value_num': item_val,
+            'value_display': f"₹ {item_val:,.0f}" if item_val else '₹ 0',
+            'value_share_pct': share_pct,
+            'health_pct': health_pct,
+            'is_low_stock': is_low or qty <= 0,
+            'status_label': status_label,
+            'status_tone': status_tone,
+            'location': location,
+            'updated': updated,
+        })
+
+    healthy_count = max(0, len(inventory_rows) - low_stock_count)
+
+    category_filters = [
+        {'key': key, 'label': meta[0], 'count': category_counts.get(key, 0)}
+        for key, meta in sorted(ERP_INVENTORY_CATEGORY_META.items(), key=lambda x: x[1][2])
+        if category_counts.get(key, 0) > 0
+    ]
+
+    return {
+        'inventory_rows': inventory_rows,
+        'low_stock_count': low_stock_count,
+        'category_filters': category_filters,
+        'category_split': {
+            'has_data': total_value_float > 0,
+            'raw_pct': raw_pct,
+            'wip_pct': wip_pct,
+            'finished_pct': fin_pct,
+        },
+        'inventory_stats': [
+            {'label': 'Total SKUs', 'value': len(inventory_rows), 'meta': f"{len(category_filters)} active categories", 'tone': 'cyan'},
+            {'label': 'Total Valuation', 'value': f"₹ {total_lakhs} L", 'meta': f"₹ {int(total_value_raw):,} total", 'tone': 'purple'},
+            {'label': 'Low Stock Alerts', 'value': low_stock_count, 'meta': f"{out_of_stock_count} out of stock", 'tone': 'red' if low_stock_count else 'green'},
+            {'label': 'Healthy Stock', 'value': healthy_count, 'meta': 'Above reorder level', 'tone': 'green'},
+        ],
+    }
+
+
+@never_cache
+def erp_inventory_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'inventory',
+        'module_title': 'Raw Material & Inventory Management',
+        **_build_inventory_module_context(),
+    }
+    return render(request, 'erp/erp_inventory.html', context)
+
+ERP_PURCHASE_STATUS_META = {
+    'PENDING': ('Pending', 'amber', 1, 1),
+    'ORDERED': ('Ordered', 'cyan', 1, 2),
+    'IN_TRANSIT': ('In Transit', 'purple', 2, 3),
+    'APPROVED': ('Approved', 'cyan', 1, 4),
+    'RECEIVED': ('Received', 'green', 3, 5),
+    'COMPLETED': ('Completed', 'green', 3, 6),
+    'CANCELLED': ('Cancelled', 'red', 0, 7),
+}
+
+
+def _build_purchase_module_context():
+    today = timezone.localdate()
+    qs = ERPPurchaseOrder.objects.all()
+    if hasattr(ERPPurchaseOrder, 'vendor'):
+        qs = qs.select_related('vendor')
+    orders = list(qs.order_by('-id'))
+    vendors = list(ERPVendor.objects.all().order_by('id'))
+
+    purchase_rows = []
+    status_counts = {}
+    status_labels = {}
+    vendor_stats = {}
+    vendor_names_set = set()
+
+    total_spend = Decimal('0')
+    open_spend = Decimal('0')
+    open_count = 0
+    received_count = 0
+    overdue_count = 0
+
+    for po in orders:
+        po_number = (
+            getattr(po, 'po_number', None)
+            or getattr(po, 'order_number', None)
+            or f"PO-{po.id:03d}"
+        )
+
+        vendor_obj = getattr(po, 'vendor', None)
+        if vendor_obj is not None:
+            vendor_name = (
+                getattr(vendor_obj, 'name', None)
+                or getattr(vendor_obj, 'company_name', None)
+                or str(vendor_obj)
+            )
+            vendor_contact = getattr(vendor_obj, 'contact_person', '') or ''
+            vendor_phone = getattr(vendor_obj, 'phone', '') or getattr(vendor_obj, 'contact_phone', '') or ''
+            vendor_email = getattr(vendor_obj, 'email', '') or ''
+        else:
+            vendor_name = getattr(po, 'vendor_name', None) or 'Unassigned Supplier'
+            vendor_contact = ''
+            vendor_phone = ''
+            vendor_email = ''
+
+        vendor_names_set.add(vendor_name)
+
+        item_obj = (
+            getattr(po, 'inventory_item', None)
+            or getattr(po, 'item', None)
+            or getattr(po, 'material', None)
+        )
+        item_name = (
+            getattr(item_obj, 'name', None)
+            or (str(item_obj) if item_obj else None)
+            or getattr(po, 'item_name', None)
+            or getattr(po, 'material_name', None)
+            or getattr(po, 'description', None)
+            or 'General Procurement'
+        )
+
+        qty = getattr(po, 'quantity', None)
+        unit = getattr(po, 'unit', None) or (getattr(item_obj, 'unit', '') if item_obj else '')
+        if qty is not None:
+            qty_str = f"{float(qty):,.2f}".rstrip('0').rstrip('.')
+            qty_display = f"{qty_str} {unit}".strip()
+        else:
+            qty_display = ''
+
+        amount_raw = Decimal(getattr(po, 'total_amount', getattr(po, 'amount', 0)) or 0)
+        amount_num = float(amount_raw)
+        total_spend += amount_raw
+
+        status_key = str(getattr(po, 'status', 'ORDERED') or 'ORDERED').upper()
+        default_label, tone, stage_step, _ = ERP_PURCHASE_STATUS_META.get(
+            status_key, (status_key.replace('_', ' ').title(), 'cyan', 1, 99)
+        )
+        status_label = po.get_status_display() if hasattr(po, 'get_status_display') else default_label
+
+        is_received = status_key in ('RECEIVED', 'COMPLETED')
+        is_cancelled = status_key == 'CANCELLED'
+        if is_received:
+            received_count += 1
+        elif not is_cancelled:
+            open_count += 1
+            open_spend += amount_raw
+
+        order_date = getattr(po, 'order_date', None) or getattr(po, 'created_at', None)
+        delivery_date = (
+            getattr(po, 'expected_delivery_date', None)
+            or getattr(po, 'expected_delivery', None)
+            or getattr(po, 'delivery_date', None)
+        )
+
+        order_date_only = order_date.date() if hasattr(order_date, 'date') else order_date
+        delivery_date_only = delivery_date.date() if hasattr(delivery_date, 'date') else delivery_date
+
+        is_overdue = bool(
+            delivery_date_only and not is_received and not is_cancelled and delivery_date_only < today
+        )
+        if is_overdue:
+            overdue_count += 1
+
+        status_counts[status_key] = status_counts.get(status_key, 0) + 1
+        status_labels[status_key] = status_label
+
+        vs = vendor_stats.setdefault(vendor_name, {'orders': 0, 'open': 0, 'spend': Decimal('0')})
+        vs['orders'] += 1
+        if not is_received and not is_cancelled:
+            vs['open'] += 1
+        vs['spend'] += amount_raw
+
+        purchase_rows.append({
+            'po_number': po_number,
+            'vendor_name': vendor_name,
+            'vendor_contact': vendor_contact,
+            'vendor_phone': vendor_phone,
+            'vendor_email': vendor_email,
+            'item_name': item_name,
+            'qty_display': qty_display,
+            'amount_num': amount_num,
+            'amount_display': f"₹ {amount_num:,.0f}" if amount_num else '₹ 0',
+            'order_date_iso': order_date_only.isoformat() if order_date_only else '',
+            'order_date_display': order_date_only.strftime('%d %b %Y') if order_date_only else '—',
+            'delivery_date_display': delivery_date_only.strftime('%d %b %Y') if delivery_date_only else 'TBD',
+            'is_overdue': is_overdue,
+            'status_key': status_key,
+            'status_label': status_label,
+            'status_tone': tone,
+            'stage_step': stage_step,
+            'notes': getattr(po, 'notes', '') or getattr(po, 'remarks', '') or '',
+        })
+
+    # Build Vendor Directory Cards
+    vendor_cards = []
+    seen_vendor_names = set()
+    for v in vendors:
+        vname = getattr(v, 'name', None) or getattr(v, 'company_name', None) or str(v)
+        seen_vendor_names.add(vname)
+        st = vendor_stats.get(vname, {'orders': 0, 'open': 0, 'spend': Decimal('0')})
+        spend_val = float(st['spend'])
+        spend_lakhs = round(spend_val / 100000, 2)
+        spend_display = f"₹ {spend_lakhs} L" if spend_val >= 100000 else f"₹ {int(spend_val):,}"
+        is_active = getattr(v, 'is_active', True)
+
+        vendor_cards.append({
+            'name': vname,
+            'initial': vname[:1].upper() if vname else 'V',
+            'contact_person': getattr(v, 'contact_person', '') or '',
+            'phone': getattr(v, 'phone', '') or getattr(v, 'contact_phone', '') or '',
+            'email': getattr(v, 'email', '') or '',
+            'location': getattr(v, 'city', '') or getattr(v, 'address', '') or '',
+            'rating': getattr(v, 'rating', None),
+            'order_count': st['orders'],
+            'open_count': st['open'],
+            'total_spend_display': spend_display,
+            'status_label': 'Active' if is_active else 'Inactive',
+            'status_tone': 'green' if is_active else 'muted',
+        })
+
+    # Include any vendor names referenced on POs if ERPVendor table had extras/missing entries
+    for vname in sorted(vendor_names_set - seen_vendor_names):
+        st = vendor_stats[vname]
+        spend_val = float(st['spend'])
+        spend_lakhs = round(spend_val / 100000, 2)
+        vendor_cards.append({
+            'name': vname,
+            'initial': vname[:1].upper(),
+            'contact_person': '',
+            'phone': '',
+            'email': '',
+            'location': '',
+            'rating': None,
+            'order_count': st['orders'],
+            'open_count': st['open'],
+            'total_spend_display': f"₹ {spend_lakhs} L" if spend_val >= 100000 else f"₹ {int(spend_val):,}",
+            'status_label': 'Active',
+            'status_tone': 'green',
+        })
+
+    total_orders = len(purchase_rows)
+    fulfillment_pct = round((received_count / total_orders) * 100) if total_orders else 0
+    total_spend_lakhs = round(float(total_spend) / 100000, 2)
+    open_spend_lakhs = round(float(open_spend) / 100000, 2)
+
+    sorted_status_keys = sorted(
+        status_counts.keys(),
+        key=lambda k: ERP_PURCHASE_STATUS_META.get(k, ('', 'cyan', 1, 99))[3],
+    )
+
+    status_filters = [
+        {'key': k, 'label': status_labels[k], 'count': status_counts[k]}
+        for k in sorted_status_keys
+    ]
+
+    mix_segments = []
+    if total_orders > 0:
+        for k in sorted_status_keys:
+            tone = ERP_PURCHASE_STATUS_META.get(k, ('', 'cyan', 1, 99))[1]
+            mix_segments.append({
+                'key': k,
+                'label': status_labels[k],
+                'tone': tone,
+                'pct': round((status_counts[k] / total_orders) * 100),
+            })
+
+    return {
+        'purchase_rows': purchase_rows,
+        'vendor_cards': vendor_cards,
+        'vendor_filter_options': sorted(vendor_names_set),
+        'status_filters': status_filters,
+        'status_mix': {
+            'has_data': total_orders > 0,
+            'segments': mix_segments,
+        },
+        'purchase_stats': [
+            {
+                'label': 'Total Purchase Orders',
+                'value': total_orders,
+                'meta': f"{received_count} received · {fulfillment_pct}% fulfilled",
+                'tone': 'cyan',
+            },
+            {
+                'label': 'Procurement Spend',
+                'value': f"₹ {total_spend_lakhs} L" if float(total_spend) >= 100000 else f"₹ {int(total_spend):,}",
+                'meta': f"₹ {int(total_spend):,} total",
+                'tone': 'purple',
+            },
+            {
+                'label': 'Open Orders',
+                'value': open_count,
+                'meta': f"{overdue_count} overdue" if overdue_count else f"₹ {open_spend_lakhs} L pipeline",
+                'tone': 'red' if overdue_count else 'amber',
+            },
+            {
+                'label': 'Active Vendors',
+                'value': len(vendor_cards),
+                'meta': 'Verified suppliers',
+                'tone': 'green',
+            },
+        ],
+    }
+
+
+@never_cache
+def erp_purchase_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'purchase',
+        'module_title': 'Purchase & Vendor Management',
+        **_build_purchase_module_context(),
+    }
+    return render(request, 'erp/erp_purchase.html', context)
+
+@never_cache
 def erp_module_view(request, module_slug):
+    if module_slug == 'production':
+        return erp_production_view(request)
+    if module_slug == 'inventory':
+        return erp_inventory_view(request)
+    if module_slug == 'purchase':
+        return erp_purchase_view(request)
+
     module_map = {
         'inventory': ('Raw Material & Inventory Management', ERPInventoryItem),
         'purchase': ('Purchase & Vendor Management', ERPPurchaseOrder),
@@ -1666,13 +2082,8 @@ def erp_module_view(request, module_slug):
         **_get_erp_shell_context(request),
         'active_module': module_slug,
         'module_title': title,
+        'records': model_cls.objects.all()[:50],
     }
-
-    if module_slug == 'production':
-        context.update(_build_production_module_context())
-    else:
-        context['records'] = model_cls.objects.all()[:50]
-
     return render(request, 'erp/erp_dashboard.html', context)
 
 

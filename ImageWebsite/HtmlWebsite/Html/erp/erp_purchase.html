@@ -1,0 +1,351 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Manage purchase orders, supplier directories, procurement spend, delivery schedules, and received materials in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Purchase, Purchase Order Management, Vendor Management, Procurement ERP, Supplier Tracking{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track purchase orders, procurement spend, delivery status, and active suppliers in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="/CSS/erp/erp_purchase.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- Purchase Header Card -->
+<section class="erp-card po-header-card">
+    <div class="po-top-row">
+        <div class="po-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="po-sub">Live purchase orders, supplier spend &amp; delivery tracking</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ purchase_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card Procurement KPI Strip -->
+    <div class="po-kpi-strip">
+        {% for stat in purchase_stats %}
+        <div class="po-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Order Status Mix Bar -->
+    {% if status_mix.has_data %}
+    <div class="po-mix-box">
+        <div class="po-mix-head">
+            <span class="po-mix-title">Order Fulfillment Mix</span>
+            <div class="po-mix-legend">
+                {% for seg in status_mix.segments %}
+                <button type="button" class="po-legend-btn" data-jump-status="{{ seg.key }}">
+                    <i class="dot {{ seg.tone }}"></i> {{ seg.label }} <strong>{{ seg.pct }}%</strong>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="po-mix-bar" role="img" aria-label="Purchase order status breakdown">
+            {% for seg in status_mix.segments %}
+            <button type="button"
+                    class="po-mix-seg {{ seg.tone }}"
+                    data-width="{{ seg.pct }}"
+                    data-jump-status="{{ seg.key }}"
+                    title="Filter {{ seg.label }} ({{ seg.pct }}%)"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- View Tabs (Purchase Orders vs Vendor Directory) -->
+    <div class="po-view-tabs" role="tablist" aria-label="Purchase views">
+        <button type="button" class="po-tab-btn active" role="tab" aria-selected="true" data-tab="orders">
+            <span class="erp-icon" data-icon="cart"></span>
+            <span>Purchase Orders</span>
+            <b>{{ purchase_rows|length }}</b>
+        </button>
+        <button type="button" class="po-tab-btn" role="tab" aria-selected="false" data-tab="vendors">
+            <span class="erp-icon" data-icon="handshake"></span>
+            <span>Vendor Directory</span>
+            <b>{{ vendor_cards|length }}</b>
+        </button>
+    </div>
+
+    <!-- Orders Filter & Sort Toolbar -->
+    <div class="po-toolbar" id="poOrdersToolbar">
+        <div class="po-filter-bar" id="erpStatusFilters">
+            <button type="button" class="po-filter-chip active" data-filter="ALL">All ({{ purchase_rows|length }})</button>
+            {% for st in status_filters %}
+            <button type="button" class="po-filter-chip" data-filter="{{ st.key }}">
+                {{ st.label }} ({{ st.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="po-controls">
+            {% if vendor_filter_options %}
+            <select class="erp-select po-select" id="poVendorFilter" aria-label="Filter by vendor">
+                <option value="ALL" selected>All Vendors</option>
+                {% for vname in vendor_filter_options %}
+                <option value="{{ vname }}">{{ vname }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="erp-select po-select" id="poSortSelect" aria-label="Sort purchase orders">
+                <option value="default" selected>Sort: Default</option>
+                <option value="amount_desc">Amount: High &rarr; Low</option>
+                <option value="amount_asc">Amount: Low &rarr; High</option>
+                <option value="date_desc">Order Date: Newest</option>
+                <option value="date_asc">Order Date: Oldest</option>
+                <option value="vendor_asc">Vendor: A &rarr; Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- TAB 1: Purchase Orders Table (Desktop) / Cards (Mobile) -->
+<section class="erp-card po-table-card" id="poOrdersSection">
+    {% if purchase_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table po-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>PO / Supplier</th>
+                    <th>Material &amp; Qty</th>
+                    <th>Order Date</th>
+                    <th>Delivery</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in purchase_rows %}
+                <tr class="po-row {% if row.is_overdue %}is-overdue{% endif %}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-po="{{ row.po_number }}"
+                    data-vendor="{{ row.vendor_name }}"
+                    data-vendor-contact="{{ row.vendor_contact }}"
+                    data-vendor-phone="{{ row.vendor_phone }}"
+                    data-vendor-email="{{ row.vendor_email }}"
+                    data-item="{{ row.item_name }}"
+                    data-qty="{{ row.qty_display }}"
+                    data-amount="{{ row.amount_num }}"
+                    data-amount-display="{{ row.amount_display }}"
+                    data-order-date="{{ row.order_date_iso }}"
+                    data-order-date-display="{{ row.order_date_display }}"
+                    data-delivery-display="{{ row.delivery_date_display }}"
+                    data-overdue="{{ row.is_overdue|yesno:'1,0' }}"
+                    data-status="{{ row.status_key }}"
+                    data-status-label="{{ row.status_label }}"
+                    data-status-tone="{{ row.status_tone }}"
+                    data-stage-step="{{ row.stage_step }}"
+                    data-notes="{{ row.notes }}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-po" data-label="Purchase Order">
+                        <span class="po-code">{{ row.po_number }}</span>
+                        <strong class="po-vendor">{{ row.vendor_name }}</strong>
+                        {% if row.vendor_contact %}
+                        <small class="po-meta">{{ row.vendor_contact }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-item" data-label="Material / Qty">
+                        <strong class="po-item-name">{{ row.item_name }}</strong>
+                        {% if row.qty_display %}
+                        <small class="po-meta">Qty: {{ row.qty_display }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-order-date" data-label="Order Date">
+                        <span class="po-date">{{ row.order_date_display }}</span>
+                    </td>
+
+                    <td class="cell-delivery" data-label="Delivery">
+                        <span class="po-date {% if row.is_overdue %}text-overdue{% endif %}">
+                            {{ row.delivery_date_display }}
+                        </span>
+                        {% if row.is_overdue %}
+                        <small class="po-overdue-tag">Overdue</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-amount" data-label="Total Amount">
+                        <strong class="po-amount">{{ row.amount_display }}</strong>
+                    </td>
+
+                    <td class="cell-status" data-label="Status">
+                        <span class="erp-status-pill tone-{{ row.status_tone }}">{{ row.status_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="po-no-matches" id="poNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching purchase orders</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="po-reset-btn" id="poResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="cart"></span>
+        <h4>No Purchase Orders Found</h4>
+        <p>Add purchase orders from the Django Admin panel under <strong>ERP Management</strong> to see live procurement data here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- TAB 2: Vendor Directory Grid -->
+<section class="po-vendors-section" id="poVendorsSection" hidden>
+    {% if vendor_cards %}
+    <div class="po-vendor-grid" id="poVendorGrid">
+        {% for v in vendor_cards %}
+        <article class="erp-card po-vendor-card" data-vendor-name="{{ v.name|lower }}">
+            <div class="po-vendor-head">
+                <div class="po-vendor-avatar">{{ v.initial }}</div>
+                <div class="po-vendor-id">
+                    <h3>{{ v.name }}</h3>
+                    {% if v.contact_person %}
+                    <small>{{ v.contact_person }}</small>
+                    {% endif %}
+                </div>
+                <span class="erp-status-pill tone-{{ v.status_tone }}">{{ v.status_label }}</span>
+            </div>
+
+            <div class="po-vendor-metrics">
+                <div>
+                    <span>Orders</span>
+                    <strong>{{ v.order_count }}</strong>
+                </div>
+                <div>
+                    <span>Open POs</span>
+                    <strong>{{ v.open_count }}</strong>
+                </div>
+                <div>
+                    <span>Total Spend</span>
+                    <strong>{{ v.total_spend_display }}</strong>
+                </div>
+            </div>
+
+            {% if v.phone or v.email or v.location %}
+            <div class="po-vendor-contact">
+                {% if v.phone %}<span><i class="erp-icon" data-icon="mobile"></i> {{ v.phone }}</span>{% endif %}
+                {% if v.email %}<span><i class="erp-icon" data-icon="info"></i> {{ v.email }}</span>{% endif %}
+                {% if v.location %}<span><i class="erp-icon" data-icon="home"></i> {{ v.location }}</span>{% endif %}
+            </div>
+            {% endif %}
+
+            <div class="po-vendor-foot">
+                <span class="po-vendor-rating">
+                    {% if v.rating %}Rating: <strong>{{ v.rating }} / 5</strong>{% else %}Verified Supplier{% endif %}
+                </span>
+                <button type="button" class="po-vendor-jump" data-filter-vendor="{{ v.name }}">
+                    View POs &rarr;
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="erp-card po-no-matches" id="poVendorNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="handshake"></span>
+        <h4>No matching vendors</h4>
+        <p>Try a different vendor name in the search bar.</p>
+    </div>
+    {% else %}
+    <div class="erp-card erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="handshake"></span>
+        <h4>No Vendors Recorded Yet</h4>
+        <p>Add suppliers under <strong>ERP Vendors</strong> in Django Admin to build your vendor directory.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect PO Detail Modal -->
+<div class="po-modal-backdrop" id="poDetailModal" aria-hidden="true">
+    <div class="po-modal" role="dialog" aria-modal="true" aria-labelledby="poModalTitle">
+        <div class="po-modal-head">
+            <div>
+                <span class="po-code" id="poModalCode"></span>
+                <h3 id="poModalTitle"></h3>
+            </div>
+            <button type="button" class="po-modal-close" id="poModalClose" aria-label="Close purchase order details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="po-modal-status-row">
+            <span class="erp-status-pill" id="poModalStatus"></span>
+            <span class="po-overdue-tag" id="poModalOverdue" hidden>Delivery Overdue</span>
+        </div>
+
+        <!-- 3-Step Order Lifecycle Stepper -->
+        <div class="po-modal-stepper" id="poModalStepper">
+            <div class="po-step" data-step="1">
+                <span class="po-step-dot"></span>
+                <small>Ordered</small>
+            </div>
+            <div class="po-step" data-step="2">
+                <span class="po-step-dot"></span>
+                <small>In Transit</small>
+            </div>
+            <div class="po-step" data-step="3">
+                <span class="po-step-dot"></span>
+                <small>Received</small>
+            </div>
+        </div>
+
+        <div class="po-modal-grid">
+            <div class="po-modal-stat">
+                <span>Material / Item</span>
+                <strong id="poModalItem"></strong>
+            </div>
+            <div class="po-modal-stat">
+                <span>Quantity</span>
+                <strong id="poModalQty"></strong>
+            </div>
+            <div class="po-modal-stat">
+                <span>Order Date</span>
+                <strong id="poModalOrderDate"></strong>
+            </div>
+            <div class="po-modal-stat">
+                <span>Expected Delivery</span>
+                <strong id="poModalDelivery"></strong>
+            </div>
+            <div class="po-modal-stat po-stat-wide">
+                <span>Total Order Value</span>
+                <strong id="poModalAmount"></strong>
+            </div>
+        </div>
+
+        <div class="po-modal-notes" id="poModalNotesBox" hidden>
+            <span>Remarks</span>
+            <p id="poModalNotes"></p>
+        </div>
+
+        <div class="po-modal-footer">
+            <span>Contact: <strong id="poModalContact"></strong></span>
+            <span>Phone: <strong id="poModalPhone"></strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="/JavaScript/erp/erp_purchase.js?v={% now 'U' %}"></script>
+{% endblock %}

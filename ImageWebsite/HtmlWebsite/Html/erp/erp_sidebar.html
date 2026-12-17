@@ -42,9 +42,9 @@
 
     <div class="erp-nav-group" data-role-group="manager">
       <p class="erp-nav-label">Operations</p>
-      <a href="{% url 'erp_module_detail' 'production' %}" class="erp-nav-item {% if active_module == 'production' %}active{% endif %}" data-label="Production"><span class="erp-icon" data-icon="factory"></span><span class="nav-text">Production</span></a>
-      <a href="{% url 'erp_module_detail' 'inventory' %}" class="erp-nav-item {% if active_module == 'inventory' %}active{% endif %}" data-label="Inventory"><span class="erp-icon" data-icon="boxes"></span><span class="nav-text">Inventory</span></a>
-      <a href="{% url 'erp_module_detail' 'purchase' %}" class="erp-nav-item {% if active_module == 'purchase' %}active{% endif %}" data-label="Purchase"><span class="erp-icon" data-icon="cart"></span><span class="nav-text">Purchase</span></a>
+      <a href="{% url 'erp_production' %}" class="erp-nav-item {% if active_module == 'production' %}active{% endif %}" data-label="Production"><span class="erp-icon" data-icon="factory"></span><span class="nav-text">Production</span></a>
+      <a href="{% url 'erp_inventory' %}" class="erp-nav-item {% if active_module == 'inventory' %}active{% endif %}" data-label="Inventory"><span class="erp-icon" data-icon="boxes"></span><span class="nav-text">Inventory</span></a>
+      <a href="{% url 'erp_purchase' %}" class="erp-nav-item {% if active_module == 'purchase' %}active{% endif %}" data-label="Purchase"><span class="erp-icon" data-icon="cart"></span><span class="nav-text">Purchase</span></a>
       <a href="{% url 'erp_module_detail' 'sales' %}" class="erp-nav-item {% if active_module == 'sales' %}active{% endif %}" data-label="Sales"><span class="erp-icon" data-icon="tag"></span><span class="nav-text">Sales</span></a>
       <a href="{% url 'erp_module_detail' 'quality' %}" class="erp-nav-item {% if active_module == 'quality' %}active{% endif %}" data-label="Quality Control"><span class="erp-icon" data-icon="shield"></span><span class="nav-text">Quality Control</span></a>
       <a href="{% url 'erp_module_detail' 'maintenance' %}" class="erp-nav-item {% if active_module == 'maintenance' %}active{% endif %}" data-label="Maintenance"><span class="erp-icon" data-icon="wrench"></span><span class="nav-text">Maintenance</span></a>

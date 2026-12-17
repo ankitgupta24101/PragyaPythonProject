@@ -1,4 +1,6 @@
-/* ===== COGNILUME ERP THEME VARIABLES ===== */
+/* =========================================================
+   1. COGNILUME ERP THEME VARIABLES & BASE SHELL
+   ========================================================= */
 .erp-shell {
     --erp-bg: #030613;
     --erp-surface: #070c1b;
@@ -34,6 +36,9 @@
     box-sizing: border-box;
 }
 
+/* =========================================================
+   2. ICONS & TEXT UTILITIES
+   ========================================================= */
 .erp-icon {
     display: inline-flex;
     align-items: center;
@@ -60,7 +65,13 @@
     background-clip: text;
 }
 
-/* ===== MAIN WORKSPACE ===== */
+.text-amber {
+    color: var(--erp-amber);
+}
+
+/* =========================================================
+   3. MAIN WORKSPACE & TOPBAR
+   ========================================================= */
 .erp-main {
     flex: 1;
     min-width: 0;
@@ -76,7 +87,6 @@
     margin-left: 74px;
 }
 
-/* Top Workspace Bar */
 .erp-topbar {
     display: flex;
     align-items: center;
@@ -102,6 +112,7 @@
 
 .erp-search {
     flex: 1;
+    min-width: 0;
     max-width: 460px;
     display: flex;
     align-items: center;
@@ -126,6 +137,7 @@
 
 .erp-search input {
     width: 100%;
+    min-width: 0;
     background: transparent;
     border: none;
     outline: none;
@@ -152,6 +164,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .erp-icon-btn {
@@ -205,6 +218,7 @@
     font-size: 0.85rem;
     display: grid;
     place-items: center;
+    flex-shrink: 0;
 }
 
 .erp-user-meta {
@@ -223,8 +237,9 @@
     color: var(--erp-muted);
 }
 
-/* Hero Banner */
-/* Hero Banner - Style 1: Clean Neon Gradient Frame */
+/* =========================================================
+   4. HERO BANNER
+   ========================================================= */
 .erp-hero {
     position: relative;
     background-color: #050918;
@@ -245,7 +260,6 @@
     overflow: hidden;
 }
 
-/* Razor-sharp rounded gradient border (no dimming over the image) */
 .erp-hero::before {
     content: "";
     position: absolute;
@@ -290,6 +304,7 @@
     font-weight: 800;
     letter-spacing: 0.8px;
     line-height: 1.1;
+    text-align: left;
 }
 
 .erp-hero p {
@@ -297,6 +312,7 @@
     color: #cbd5e1;
     font-size: 0.88rem;
     letter-spacing: 0.4px;
+    text-align: left;
 }
 
 .erp-hero-right {
@@ -315,7 +331,9 @@
     color: var(--erp-cyan);
 }
 
-/* Base Card */
+/* =========================================================
+   5. BASE CARD & CONTROLS
+   ========================================================= */
 .erp-card {
     background: linear-gradient(180deg, rgba(13, 21, 48, 0.9) 0%, rgba(9, 14, 33, 0.95) 100%);
     border: 1px solid var(--erp-border);
@@ -359,6 +377,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 .card-controls {
@@ -418,7 +437,9 @@
     border-color: var(--erp-cyan);
 }
 
-/* KPI Grid */
+/* =========================================================
+   6. KPI GRID
+   ========================================================= */
 .erp-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -487,22 +508,21 @@
     margin: 2px 0;
 }
 
-.kpi-trend.up {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--erp-green);
-    font-size: 0.74rem;
-    font-weight: 600;
-}
-
+.kpi-trend.up,
 .kpi-trend.down {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--erp-red);
     font-size: 0.74rem;
     font-weight: 600;
+}
+
+.kpi-trend.up {
+    color: var(--erp-green);
+}
+
+.kpi-trend.down {
+    color: var(--erp-red);
 }
 
 .kpi-trend .erp-icon {
@@ -515,7 +535,9 @@
     font-size: 0.74rem;
 }
 
-/* Middle Grid */
+/* =========================================================
+   7. MIDDLE GRID (TRACKER, CHARTS, ALERTS)
+   ========================================================= */
 .erp-mid-grid {
     display: grid;
     grid-template-columns: 1.45fr 1fr 1fr;
@@ -627,6 +649,7 @@
     color: var(--erp-muted);
 }
 
+/* Active Order Summary */
 .active-order-box {
     display: flex;
     gap: 14px;
@@ -715,7 +738,7 @@
     color: var(--erp-cyan);
 }
 
-/* Charts & Floating Tooltips */
+/* Canvas Charts & Tooltips */
 .chart-box {
     position: relative;
     height: 215px;
@@ -844,7 +867,9 @@
     white-space: nowrap;
 }
 
-/* Lower Grid */
+/* =========================================================
+   8. LOWER GRID (INVENTORY, SALES, FINANCE, HR)
+   ========================================================= */
 .erp-lower-grid {
     display: grid;
     grid-template-columns: 1.05fr 1fr 1.12fr 0.85fr;
@@ -947,16 +972,18 @@
     margin: 2px 0;
 }
 
-.finance-stats .up {
-    color: var(--erp-green);
+.finance-stats .up,
+.finance-stats .down {
     font-size: 0.7rem;
     font-weight: 600;
 }
 
+.finance-stats .up {
+    color: var(--erp-green);
+}
+
 .finance-stats .down {
     color: var(--erp-red);
-    font-size: 0.7rem;
-    font-weight: 600;
 }
 
 /* HR */
@@ -1011,15 +1038,13 @@
     color: var(--erp-green);
 }
 
-/* Bottom Grid */
+/* =========================================================
+   9. BOTTOM GRID (INSIGHTS, MODULE SUMMARY, CTA)
+   ========================================================= */
 .erp-bottom-grid {
     display: grid;
     grid-template-columns: 1fr 1.25fr 0.9fr;
     gap: 16px;
-}
-
-.text-amber {
-    color: var(--erp-amber);
 }
 
 .insights-list {
@@ -1135,23 +1160,168 @@
     box-shadow: 0 0 24px rgba(0, 210, 255, 0.65);
 }
 
-/* Empty States */
+/* =========================================================
+   10. SHARED SUB-MODULE & FALLBACK TABLE STYLES
+   ========================================================= */
+.erp-module-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.erp-module-panel .card-header {
+    margin-bottom: 0;
+}
+
+.erp-module-panel .card-title-group {
+    gap: 14px;
+}
+
+.erp-module-heading {
+    margin: 0;
+    font-size: 1.38rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.erp-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--erp-border);
+    background: var(--erp-surface);
+    color: var(--erp-cyan);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.erp-back-btn:hover {
+    border-color: var(--erp-cyan);
+    background: rgba(0, 210, 255, 0.08);
+}
+
+.erp-count-badge {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--erp-cyan);
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.erp-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.erp-module-panel .erp-table-wrap {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+}
+
+.erp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.erp-table th,
+.erp-table td {
+    text-align: left;
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+}
+
+.erp-table th {
+    color: var(--erp-cyan);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    background: var(--erp-surface);
+    white-space: nowrap;
+}
+
+.erp-table tbody tr {
+    transition: background 0.18s ease;
+}
+
+.erp-table tbody tr:hover td {
+    background: rgba(0, 210, 255, 0.05);
+}
+
+.erp-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.erp-module-panel .erp-table td:first-child {
+    width: 48px;
+    color: var(--erp-muted);
+    font-weight: 600;
+}
+
+.erp-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    background: rgba(0, 210, 255, 0.14);
+    color: var(--erp-cyan);
+    border: 1px solid rgba(0, 210, 255, 0.35);
+}
+
+.erp-status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* =========================================================
+   11. EMPTY STATES & STATUS BAR
+   ========================================================= */
 .erp-empty-state {
     text-align: center;
-    padding: 48px 20px;
+    padding: 44px 20px;
     color: var(--erp-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
 }
 
 .erp-empty-icon {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     color: var(--erp-cyan);
-    margin-bottom: 10px;
+    opacity: 0.8;
 }
 
 .erp-empty-state h4 {
-    margin: 0 0 6px;
+    margin: 4px 0 0;
     color: #ffffff;
+    font-size: 0.98rem;
+}
+
+.erp-empty-state p {
+    margin: 0;
+    font-size: 0.8rem;
+    max-width: 420px;
 }
 
 .erp-card-empty {
@@ -1177,7 +1347,6 @@
     color: rgba(0, 210, 255, 0.45);
 }
 
-/* Status Bar */
 .erp-status-bar {
     display: flex;
     justify-content: space-between;
@@ -1198,7 +1367,9 @@
     color: var(--erp-text);
 }
 
-/* ===== RESPONSIVE BREAKPOINTS ===== */
+/* =========================================================
+   12. RESPONSIVE BREAKPOINTS
+   ========================================================= */
 @media (max-width: 1360px) {
     .erp-lower-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1210,10 +1381,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .erp-mid-grid {
-        grid-template-columns: 1fr;
-    }
-
+    .erp-mid-grid,
     .erp-bottom-grid {
         grid-template-columns: 1fr;
     }
@@ -1233,6 +1401,14 @@
 }
 
 @media (max-width: 768px) {
+    .erp-topbar {
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .erp-topbar-actions {
+        gap: 6px;
+    }
 
     .erp-kbd,
     .erp-user-meta {
@@ -1241,6 +1417,10 @@
 
     .erp-user-pill {
         padding: 4px;
+    }
+
+    .erp-card {
+        padding: 14px;
     }
 
     .erp-hero {
@@ -1255,7 +1435,6 @@
         background-position: 42% center;
     }
 
-    /* Dark translucent scrim so text stays sharp while the neon emblem glows subtly behind it */
     .erp-hero::after {
         display: block;
         content: "";
@@ -1270,7 +1449,7 @@
     }
 
     .erp-hero h1 {
-        font-size: 1rem;
+        font-size: 1.08rem;
     }
 
     .erp-hero-right {
@@ -1280,7 +1459,7 @@
     .erp-hero p,
     .erp-hero-right h3,
     .erp-hero-badge {
-        font-size: 0.6rem;
+        font-size: 0.7rem;
     }
 
     .erp-hero-badge {
@@ -1306,15 +1485,70 @@
         min-height: 68px;
     }
 
+    /* Fallback Sub-Module Header: Dashboard (left) + Badge (right), Title below */
+    .erp-module-panel .card-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .erp-module-panel .card-title-group {
+        display: contents;
+    }
+
+    .erp-module-panel .erp-back-btn {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        padding: 6px 11px;
+        font-size: 0.74rem;
+    }
+
+    .erp-module-panel .erp-count-badge {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        padding: 4px 10px;
+        font-size: 0.72rem;
+    }
+
+    .erp-module-panel .erp-module-heading {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        font-size: 1.15rem;
+    }
+
+    .erp-table th,
+    .erp-table td {
+        padding: 10px 12px;
+        font-size: 0.78rem;
+    }
+
+    .erp-status-pill {
+        font-size: 0.68rem;
+        padding: 3px 9px;
+    }
+
     .erp-status-bar {
         flex-direction: column;
         text-align: center;
+        gap: 6px;
+        font-size: 0.72rem;
     }
 }
 
 @media (max-width: 540px) {
+
+    .erp-main,
+    .erp-sidebar.collapsed~.erp-main {
+        padding: 12px 10px 76px;
+        gap: 14px;
+    }
+
     .erp-kpi-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .stepper {
@@ -1343,5 +1577,37 @@
 
     .donut-center strong {
         font-size: 0.85rem;
+    }
+
+    .finance-stats {
+        gap: 6px;
+    }
+
+    .finance-stats strong {
+        font-size: 0.78rem;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .erp-mobile-toggle,
+    .erp-icon-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+    }
+
+    .erp-search {
+        padding: 6px 9px;
+        gap: 6px;
+    }
+
+    .erp-search input {
+        font-size: 0.78rem;
+    }
+
+    .inventory-flex {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

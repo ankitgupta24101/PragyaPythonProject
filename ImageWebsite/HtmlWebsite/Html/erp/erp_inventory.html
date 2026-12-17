@@ -1,0 +1,254 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Monitor raw materials, work-in-process stock, finished goods, valuation splits, and low-stock reorder alerts in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Inventory, Raw Material Management, Stock Valuation, WIP Tracking, Finished Goods ERP, Reorder Alerts{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Monitor live raw material, WIP, and finished goods inventory with valuation breakdowns and low-stock alerts.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="../CSS/erp/erp_inventory.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- Inventory Header Card -->
+<section class="erp-card inv-header-card">
+    <div class="inv-top-row">
+        <div class="inv-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="inv-sub">Live stock levels, valuation breakdown &amp; reorder monitoring</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ inventory_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card KPI Strip -->
+    <div class="inv-kpi-strip">
+        {% for stat in inventory_stats %}
+        <div class="inv-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Category Valuation Split Bar -->
+    {% if category_split.has_data %}
+    <div class="inv-split-box">
+        <div class="inv-split-head">
+            <span class="inv-split-title">Valuation Mix by Category</span>
+            <div class="inv-split-legend">
+                <button type="button" class="inv-legend-btn" data-jump-category="RAW">
+                    <i class="dot cyan"></i> Raw <strong>{{ category_split.raw_pct }}%</strong>
+                </button>
+                <button type="button" class="inv-legend-btn" data-jump-category="WIP">
+                    <i class="dot purple"></i> WIP <strong>{{ category_split.wip_pct }}%</strong>
+                </button>
+                <button type="button" class="inv-legend-btn" data-jump-category="FINISHED">
+                    <i class="dot amber"></i> Finished <strong>{{ category_split.finished_pct }}%</strong>
+                </button>
+            </div>
+        </div>
+        <div class="inv-split-bar" role="img" aria-label="Inventory valuation breakdown">
+            <button type="button" class="inv-split-seg cyan" data-width="{{ category_split.raw_pct }}" data-jump-category="RAW" title="Filter Raw Material ({{ category_split.raw_pct }}%)"></button>
+            <button type="button" class="inv-split-seg purple" data-width="{{ category_split.wip_pct }}" data-jump-category="WIP" title="Filter In Process ({{ category_split.wip_pct }}%)"></button>
+            <button type="button" class="inv-split-seg amber" data-width="{{ category_split.finished_pct }}" data-jump-category="FINISHED" title="Filter Finished Goods ({{ category_split.finished_pct }}%)"></button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Interactive Filter, Low-Stock Toggle & Sort Toolbar -->
+    <div class="inv-toolbar">
+        <div class="inv-filter-bar" id="erpStatusFilters">
+            <button type="button" class="inv-filter-chip active" data-filter="ALL">All ({{ inventory_rows|length }})</button>
+            {% for cat in category_filters %}
+            <button type="button" class="inv-filter-chip" data-filter="{{ cat.key }}">
+                {{ cat.label }} ({{ cat.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="inv-controls">
+            <button type="button" class="inv-low-toggle" id="invLowStockToggle" aria-pressed="false">
+                <span class="erp-icon" data-icon="alert"></span>
+                <span>Low Stock</span>
+                <b class="inv-low-count">{{ low_stock_count }}</b>
+            </button>
+
+            <select class="erp-select inv-sort-select" id="invSortSelect" aria-label="Sort inventory">
+                <option value="default" selected>Sort: Default</option>
+                <option value="value_desc">Value: High &rarr; Low</option>
+                <option value="value_asc">Value: Low &rarr; High</option>
+                <option value="qty_asc">Stock: Low &rarr; High</option>
+                <option value="qty_desc">Stock: High &rarr; Low</option>
+                <option value="name_asc">Name: A &rarr; Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- Inventory Table (Desktop) / Cards (Mobile) -->
+<section class="erp-card inv-table-card">
+    {% if inventory_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table inv-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>Item / SKU</th>
+                    <th>Category</th>
+                    <th>Stock Level</th>
+                    <th>Unit Rate</th>
+                    <th>Total Value</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in inventory_rows %}
+                <tr class="inv-row {% if row.is_low_stock %}is-low{% endif %}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-category="{{ row.category_key }}"
+                    data-category-label="{{ row.category_label }}"
+                    data-low="{{ row.is_low_stock|yesno:'1,0' }}"
+                    data-name="{{ row.name }}"
+                    data-sku="{{ row.sku }}"
+                    data-qty="{{ row.qty_num }}"
+                    data-qty-display="{{ row.qty_display }}"
+                    data-reorder-display="{{ row.reorder_display }}"
+                    data-unit-rate="{{ row.unit_rate_display }}"
+                    data-value="{{ row.value_num }}"
+                    data-value-display="{{ row.value_display }}"
+                    data-share="{{ row.value_share_pct }}"
+                    data-health="{{ row.health_pct }}"
+                    data-status-label="{{ row.status_label }}"
+                    data-status-tone="{{ row.status_tone }}"
+                    data-location="{{ row.location }}"
+                    data-updated="{% if row.updated %}{{ row.updated|date:'d M Y' }}{% else %}—{% endif %}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-item" data-label="Item">
+                        <span class="inv-sku">{{ row.sku }}</span>
+                        <strong class="inv-name">{{ row.name }}</strong>
+                        {% if row.reorder_display %}
+                        <small class="inv-meta">Reorder at {{ row.reorder_display }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-category" data-label="Category">
+                        <span class="inv-cat-tag cat-{{ row.category_tone }}">{{ row.category_label }}</span>
+                    </td>
+
+                    <td class="cell-stock" data-label="Stock Level">
+                        <div class="inv-stock-top">
+                            <strong>{{ row.qty_display }}</strong>
+                            {% if row.reorder_display %}<small>Min {{ row.reorder_display }}</small>{% endif %}
+                        </div>
+                        <div class="inv-stock-bar">
+                            <div class="progress-track">
+                                <div class="progress-fill tone-{{ row.status_tone }}" data-progress="{{ row.health_pct }}"></div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="cell-rate" data-label="Unit Rate">
+                        <span class="inv-num">{{ row.unit_rate_display }}</span>
+                    </td>
+
+                    <td class="cell-value" data-label="Total Value">
+                        <strong class="inv-val">{{ row.value_display }}</strong>
+                        <small class="inv-share">{{ row.value_share_pct }}% of total</small>
+                    </td>
+
+                    <td class="cell-status" data-label="Status">
+                        <span class="erp-status-pill tone-{{ row.status_tone }}">{{ row.status_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="inv-no-matches" id="invNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching inventory items</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="inv-reset-btn" id="invResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="boxes"></span>
+        <h4>No Inventory Items Found</h4>
+        <p>Add raw materials, WIP, or finished goods from the Django Admin panel to see live inventory data here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect Item Detail Modal -->
+<div class="inv-modal-backdrop" id="invDetailModal" aria-hidden="true">
+    <div class="inv-modal" role="dialog" aria-modal="true" aria-labelledby="invModalTitle">
+        <div class="inv-modal-head">
+            <div>
+                <span class="inv-sku" id="invModalSku"></span>
+                <h3 id="invModalTitle"></h3>
+            </div>
+            <button type="button" class="inv-modal-close" id="invModalClose" aria-label="Close details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="inv-modal-badges">
+            <span class="inv-cat-tag" id="invModalCategory"></span>
+            <span class="erp-status-pill" id="invModalStatus"></span>
+        </div>
+
+        <div class="inv-modal-grid">
+            <div class="inv-modal-stat">
+                <span>Available Stock</span>
+                <strong id="invModalQty"></strong>
+            </div>
+            <div class="inv-modal-stat">
+                <span>Reorder Threshold</span>
+                <strong id="invModalReorder"></strong>
+            </div>
+            <div class="inv-modal-stat">
+                <span>Unit Rate</span>
+                <strong id="invModalRate"></strong>
+            </div>
+            <div class="inv-modal-stat">
+                <span>Total Valuation</span>
+                <strong id="invModalValue"></strong>
+            </div>
+        </div>
+
+        <div class="inv-modal-health">
+            <div class="inv-modal-health-row">
+                <span>Stock Health Buffer</span>
+                <strong id="invModalHealthPct"></strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="invModalHealthBar"></div>
+            </div>
+        </div>
+
+        <div class="inv-modal-footer">
+            <span>Valuation Share: <strong id="invModalShare"></strong></span>
+            <span>Location: <strong id="invModalLocation"></strong></span>
+            <span>Updated: <strong id="invModalUpdated"></strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="../JavaScript/erp/erp_inventory.js?v={% now 'U' %}"></script>
+{% endblock %}

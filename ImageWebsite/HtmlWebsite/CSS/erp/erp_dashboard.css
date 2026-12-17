@@ -452,6 +452,22 @@
     gap: 14px;
 }
 
+a.kpi-card,
+a.kpi-card:visited {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+a.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+a.kpi-card:focus-visible {
+    outline: 2px solid var(--erp-cyan);
+    outline-offset: 2px;
+}
+
 .kpi-icon {
     width: 50px;
     height: 50px;

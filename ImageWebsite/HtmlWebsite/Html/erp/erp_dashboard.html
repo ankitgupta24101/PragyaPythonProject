@@ -122,54 +122,54 @@
 
     <!-- KPI Cards Row -->
     <section class="erp-kpi-grid">
-      <article class="erp-card kpi-card">
-        <div class="kpi-icon cyan"><span class="erp-icon" data-icon="gear"></span></div>
-        <div class="kpi-info">
-          <span class="kpi-label">Total Production</span>
-          <strong class="kpi-value">{{ kpis.total_production }}</strong>
-          {% if kpis.production_growth %}
-          <small class="kpi-trend {% if kpis.production_growth.is_up %}up{% else %}down{% endif %}">
-            {{ kpis.production_growth.label }} vs last month
-          </small>
-          {% endif %}
-        </div>
-      </article>
+  <a href="{% url 'erp_production' %}" class="erp-card kpi-card">
+    <div class="kpi-icon cyan"><span class="erp-icon" data-icon="gear"></span></div>
+    <div class="kpi-info">
+      <span class="kpi-label">Total Production</span>
+      <strong class="kpi-value">{{ kpis.total_production }}</strong>
+      {% if kpis.production_growth %}
+      <small class="kpi-trend {% if kpis.production_growth.is_up %}up{% else %}down{% endif %}">
+        {{ kpis.production_growth.label }} vs last month
+      </small>
+      {% endif %}
+    </div>
+  </a>
 
-      <article class="erp-card kpi-card">
-        <div class="kpi-icon green"><span class="erp-icon" data-icon="cart"></span></div>
-        <div class="kpi-info">
-          <span class="kpi-label">Total Sales</span>
-          <strong class="kpi-value">{{ kpis.total_sales }}</strong>
-          {% if kpis.sales_growth %}
-          <small class="kpi-trend {% if kpis.sales_growth.is_up %}up{% else %}down{% endif %}">
-            {{ kpis.sales_growth.label }} vs last month
-          </small>
-          {% endif %}
-        </div>
-      </article>
+  <a href="{% url 'erp_module_detail' 'sales' %}" class="erp-card kpi-card">
+    <div class="kpi-icon green"><span class="erp-icon" data-icon="cart"></span></div>
+    <div class="kpi-info">
+      <span class="kpi-label">Total Sales</span>
+      <strong class="kpi-value">{{ kpis.total_sales }}</strong>
+      {% if kpis.sales_growth %}
+      <small class="kpi-trend {% if kpis.sales_growth.is_up %}up{% else %}down{% endif %}">
+        {{ kpis.sales_growth.label }} vs last month
+      </small>
+      {% endif %}
+    </div>
+  </a>
 
-      <article class="erp-card kpi-card">
-        <div class="kpi-icon amber"><span class="erp-icon" data-icon="boxes"></span></div>
-        <div class="kpi-info">
-          <span class="kpi-label">Inventory Value</span>
-          <strong class="kpi-value">{{ kpis.inventory_value }}</strong>
-          <small class="kpi-meta">{{ kpis.inventory_count }} active SKUs</small>
-        </div>
-      </article>
+  <a href="{% url 'erp_inventory' %}" class="erp-card kpi-card">
+    <div class="kpi-icon amber"><span class="erp-icon" data-icon="boxes"></span></div>
+    <div class="kpi-info">
+      <span class="kpi-label">Inventory Value</span>
+      <strong class="kpi-value">{{ kpis.inventory_value }}</strong>
+      <small class="kpi-meta">{{ kpis.inventory_count }} active SKUs</small>
+    </div>
+  </a>
 
-      <article class="erp-card kpi-card">
-        <div class="kpi-icon purple"><span class="erp-icon" data-icon="tasks"></span></div>
-        <div class="kpi-info">
-          <span class="kpi-label">Pending Orders</span>
-          <strong class="kpi-value">{{ kpis.pending_orders }}</strong>
-          {% if kpis.orders_growth %}
-          <small class="kpi-trend {% if kpis.orders_growth.is_up %}up{% else %}down{% endif %}">
-            {{ kpis.orders_growth.label }} vs last month
-          </small>
-          {% endif %}
-        </div>
-      </article>
-    </section>
+  <a href="{% url 'erp_purchase' %}" class="erp-card kpi-card">
+    <div class="kpi-icon purple"><span class="erp-icon" data-icon="tasks"></span></div>
+    <div class="kpi-info">
+      <span class="kpi-label">Pending Orders</span>
+      <strong class="kpi-value">{{ kpis.pending_orders }}</strong>
+      {% if kpis.orders_growth %}
+      <small class="kpi-trend {% if kpis.orders_growth.is_up %}up{% else %}down{% endif %}">
+        {{ kpis.orders_growth.label }} vs last month
+      </small>
+      {% endif %}
+    </div>
+  </a>
+</section>
 
     <!-- Middle Row: Production Tracker + Analytics + Alerts -->
     <section class="erp-mid-grid">

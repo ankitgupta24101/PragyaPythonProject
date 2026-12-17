@@ -1,13 +1,13 @@
 /* =========================================================
    1. INVENTORY HEADER CARD
-   (Shared .erp-card, .erp-module-heading, .erp-back-btn,
-    .erp-count-badge, .erp-table, and base .erp-status-pill
-    come from erp_dashboard.css)
    ========================================================= */
 .inv-header-card {
     display: flex;
     flex-direction: column;
     gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .inv-top-row {
@@ -211,6 +211,9 @@
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .inv-filter-bar {
@@ -218,6 +221,8 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .inv-filter-chip {
@@ -251,6 +256,8 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .inv-low-toggle {
@@ -292,6 +299,8 @@
 
 .inv-sort-select {
     min-height: 31px;
+    min-width: 0;
+    max-width: 100%;
     padding: 5px 10px;
 }
 
@@ -680,8 +689,8 @@
 /* Mobile Card Layout */
 @media (max-width: 768px) {
     .inv-header-card {
-        padding: 14px;
-        gap: 12px;
+        padding: 12px;
+        gap: 10px;
     }
 
     /* Row 1: Dashboard (left) + Record Badge (right) | Row 2: Full-width title */
@@ -731,16 +740,20 @@
     }
 
     .inv-kpi-tile {
-        padding: 9px 10px 9px 13px;
+        padding: 8px 10px 8px 12px;
         border-radius: 9px;
     }
 
     .inv-kpi-tile span {
-        font-size: 0.62rem;
+        font-size: 0.6rem;
     }
 
     .inv-kpi-tile strong {
-        font-size: 1.1rem;
+        font-size: 1.06rem;
+    }
+
+    .inv-kpi-tile small {
+        font-size: 0.65rem;
     }
 
     .inv-split-box {
@@ -759,10 +772,14 @@
     .inv-toolbar {
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
     }
 
     .inv-filter-bar {
+        width: 100%;
+        min-width: 0;
         flex-wrap: nowrap;
         overflow-x: auto;
         gap: 6px;
@@ -785,10 +802,14 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: 8px;
+        width: 100%;
+        min-width: 0;
     }
 
     .inv-sort-select {
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
     }
 
     /* Unwrap Table into Floating Mobile Cards */
@@ -923,6 +944,9 @@
 }
 
 @media (max-width: 360px) {
+    .inv-controls {
+        grid-template-columns: 1fr;
+    }
 
     .inv-responsive-table .cell-category,
     .inv-responsive-table .cell-status {

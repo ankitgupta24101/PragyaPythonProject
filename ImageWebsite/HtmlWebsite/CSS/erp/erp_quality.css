@@ -1,0 +1,1501 @@
+/* =========================================================
+   1. QUALITY CONTROL HEADER CARD
+   ========================================================= */
+.qc-header-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.qc-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.qc-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.qc-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--erp-muted);
+    text-align: left;
+}
+
+/* =========================================================
+   2. 4-CARD QC KPI STRIP
+   ========================================================= */
+.qc-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.qc-kpi-tile {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 11px 14px 11px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.qc-kpi-tile:hover {
+    border-color: rgba(0, 210, 255, 0.28);
+    transform: translateY(-1px);
+}
+
+.qc-kpi-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--erp-cyan);
+}
+
+.qc-kpi-tile.green::before {
+    background: var(--erp-green);
+}
+
+.qc-kpi-tile.amber::before {
+    background: var(--erp-amber);
+}
+
+.qc-kpi-tile.purple::before {
+    background: var(--erp-purple);
+}
+
+.qc-kpi-tile.red::before {
+    background: var(--erp-red);
+}
+
+.qc-kpi-tile span {
+    font-size: 0.7rem;
+    color: var(--erp-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+}
+
+.qc-kpi-tile strong {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.qc-kpi-tile small {
+    font-size: 0.69rem;
+    color: var(--erp-muted);
+    line-height: 1.3;
+}
+
+/* =========================================================
+   3. INTERACTIVE QUALITY OUTCOME MIX BAR
+   ========================================================= */
+.qc-mix-box {
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.qc-mix-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+}
+
+.qc-mix-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--erp-muted);
+}
+
+.qc-mix-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+}
+
+.qc-legend-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.qc-legend-btn strong {
+    color: #ffffff;
+}
+
+.qc-legend-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.dot.green {
+    background: var(--erp-green);
+}
+
+.dot.red {
+    background: var(--erp-red);
+}
+
+.dot.muted {
+    background: var(--erp-muted);
+}
+
+.qc-mix-bar {
+    display: flex;
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    gap: 2px;
+}
+
+.qc-mix-seg {
+    width: 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.qc-mix-seg:hover {
+    opacity: 0.85;
+}
+
+.qc-mix-seg.cyan {
+    background: var(--erp-cyan);
+}
+
+.qc-mix-seg.green {
+    background: var(--erp-green);
+}
+
+.qc-mix-seg.amber {
+    background: var(--erp-amber);
+}
+
+.qc-mix-seg.purple {
+    background: var(--erp-purple);
+}
+
+.qc-mix-seg.red {
+    background: var(--erp-red);
+}
+
+.qc-mix-seg.muted {
+    background: var(--erp-muted);
+}
+
+/* =========================================================
+   4. VIEW TABS & FILTER TOOLBAR
+   ========================================================= */
+.qc-view-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 12px;
+    background: rgba(5, 9, 24, 0.9);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    align-self: flex-start;
+    max-width: 100%;
+}
+
+.qc-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qc-tab-btn .erp-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.qc-tab-btn b {
+    font-size: 0.67rem;
+    font-weight: 700;
+    min-width: 20px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #cbd5e1;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.qc-tab-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.qc-tab-btn.active {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(139, 92, 246, 0.16));
+    border-color: rgba(0, 210, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 210, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.qc-tab-btn.active .erp-icon {
+    color: var(--erp-cyan);
+}
+
+.qc-tab-btn.active b {
+    background: rgba(0, 210, 255, 0.24);
+    color: var(--erp-cyan);
+}
+
+.qc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(6, 11, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.qc-toolbar[hidden] {
+    display: none;
+}
+
+.qc-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.qc-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    background: rgba(13, 21, 48, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qc-filter-chip:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    color: #ffffff;
+    background: rgba(0, 210, 255, 0.08);
+}
+
+.qc-filter-chip.active {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.22), rgba(139, 92, 246, 0.14));
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.22);
+}
+
+.qc-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.qc-select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 35px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 7px 32px 7px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(0, 210, 255, 0.22);
+    background-color: rgba(10, 17, 38, 0.95);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300d2ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px 14px;
+    color: #f1f5f9;
+    font-size: 0.76rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.qc-select:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    background-color: rgba(13, 22, 48, 0.98);
+}
+
+.qc-select:focus {
+    border-color: var(--erp-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.14);
+}
+
+.qc-select option {
+    background-color: #070c1b;
+    color: #f1f5f9;
+}
+
+.qc-tab-btn:focus-visible,
+.qc-filter-chip:focus-visible,
+.qc-legend-btn:focus-visible,
+.qc-reset-btn:focus-visible,
+.qc-insp-jump:focus-visible,
+.qc-modal-close:focus-visible,
+.qc-row:focus-visible {
+    outline: 2px solid var(--erp-cyan);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   5. QC INSPECTIONS TABLE (DESKTOP)
+   ========================================================= */
+.qc-table-card {
+    padding: 0;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.qc-table-card[hidden],
+.qc-inspectors-section[hidden] {
+    display: none;
+}
+
+.qc-responsive-table .col-index,
+.qc-responsive-table .cell-index {
+    width: 44px;
+    color: var(--erp-muted);
+    font-weight: 600;
+}
+
+.qc-row {
+    cursor: pointer;
+}
+
+.qc-row.is-failed td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-red);
+}
+
+.cell-batch {
+    min-width: 205px;
+}
+
+.cell-inspector {
+    min-width: 150px;
+}
+
+.qc-code {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--erp-cyan);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.qc-product {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.qc-inspector-name {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.qc-meta {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+    margin-top: 2px;
+}
+
+/* Yield Cell */
+.cell-yield {
+    min-width: 155px;
+}
+
+.qc-yield-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.qc-yield-top strong {
+    font-size: 0.84rem;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.qc-yield-top small {
+    font-size: 0.68rem;
+    color: var(--erp-muted);
+    white-space: nowrap;
+}
+
+.qc-yield-bar .progress-track {
+    height: 6px;
+}
+
+.progress-fill.tone-green {
+    background: linear-gradient(90deg, #00d2ff, #00e676);
+}
+
+.progress-fill.tone-amber {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.progress-fill.tone-purple {
+    background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+}
+
+.progress-fill.tone-red {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+/* Defects & Date Cells */
+.qc-defect-val {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.qc-defect-val.has-defects {
+    color: #f87171;
+    font-weight: 700;
+}
+
+.qc-alert-tag {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    margin-top: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    background: rgba(239, 68, 68, 0.16);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    white-space: nowrap;
+}
+
+.qc-alert-tag[hidden] {
+    display: none;
+}
+
+.qc-date {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+/* Status Pill Tones */
+.erp-status-pill.tone-green {
+    background: rgba(0, 230, 118, 0.14);
+    color: var(--erp-green);
+    border-color: rgba(0, 230, 118, 0.35);
+}
+
+.erp-status-pill.tone-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--erp-amber);
+    border-color: rgba(245, 158, 11, 0.38);
+}
+
+.erp-status-pill.tone-purple {
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+    border-color: rgba(139, 92, 246, 0.42);
+}
+
+.erp-status-pill.tone-red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.erp-status-pill.tone-muted {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* Empty Filter Result State */
+.qc-no-matches {
+    text-align: center;
+    padding: 42px 20px;
+    color: var(--erp-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.qc-no-matches[hidden] {
+    display: none;
+}
+
+.qc-no-matches h4 {
+    margin: 4px 0 0;
+    color: #ffffff;
+}
+
+.qc-no-matches p {
+    margin: 0 0 6px;
+    font-size: 0.8rem;
+}
+
+.qc-reset-btn {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--erp-cyan);
+    background: rgba(0, 210, 255, 0.12);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.qc-reset-btn:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   6. QA INSPECTORS GRID (TAB 2)
+   ========================================================= */
+.qc-inspectors-section {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.qc-inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.qc-inspector-card {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.qc-insp-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.qc-insp-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.22), rgba(0, 230, 118, 0.2));
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    color: var(--erp-cyan);
+    font-weight: 800;
+    font-size: 0.94rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.qc-insp-id {
+    flex: 1;
+    min-width: 0;
+}
+
+.qc-insp-id h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qc-insp-id small {
+    display: block;
+    font-size: 0.71rem;
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qc-insp-head .erp-status-pill {
+    flex-shrink: 0;
+}
+
+.qc-insp-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 10px;
+    min-width: 0;
+}
+
+.qc-insp-metrics>div {
+    min-width: 0;
+}
+
+.qc-insp-metrics span {
+    display: block;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qc-insp-metrics strong {
+    display: block;
+    font-size: 0.86rem;
+    color: #ffffff;
+    margin-top: 2px;
+}
+
+.qc-insp-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.qc-insp-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+}
+
+.qc-insp-progress-row strong {
+    color: var(--erp-green);
+    flex-shrink: 0;
+}
+
+.qc-insp-progress .progress-track {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.qc-insp-progress .progress-fill {
+    background: linear-gradient(90deg, #00d2ff, #00e676);
+}
+
+.qc-insp-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.qc-insp-defects {
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.qc-insp-defects strong {
+    color: var(--erp-amber);
+}
+
+.qc-insp-jump {
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.qc-insp-jump:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   7. QUICK-INSPECT QC AUDIT MODAL
+   ========================================================= */
+.qc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(2, 6, 20, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.qc-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.qc-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0d1530 0%, #070c1b 100%);
+    border: 1px solid var(--erp-border-strong);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 210, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.22s ease;
+}
+
+.qc-modal-backdrop.open .qc-modal {
+    transform: translateY(0) scale(1);
+}
+
+.qc-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.qc-modal-head h3 {
+    margin: 3px 0 0;
+    font-size: 1.06rem;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.qc-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--erp-border);
+    background: var(--erp-surface);
+    color: var(--erp-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.qc-modal-close:hover {
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+}
+
+.qc-modal-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Modal 3-Step QC Workflow Stepper */
+.qc-modal-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+    padding: 8px 0 2px;
+}
+
+.qc-modal-stepper::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: rgba(148, 163, 184, 0.25);
+}
+
+.qc-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--erp-muted);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.qc-step-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--erp-surface);
+    border: 2px solid var(--erp-muted);
+}
+
+.qc-step.done .qc-step-dot {
+    background: var(--erp-green);
+    border-color: var(--erp-green);
+    box-shadow: 0 0 10px rgba(0, 230, 118, 0.45);
+}
+
+.qc-step.active .qc-step-dot {
+    background: var(--erp-amber);
+    border-color: var(--erp-amber);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+}
+
+.qc-step.failed .qc-step-dot {
+    background: var(--erp-red);
+    border-color: var(--erp-red);
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+}
+
+.qc-step.done small,
+.qc-step.active small,
+.qc-step.failed small {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.qc-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.qc-modal-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.qc-modal-stat span {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-muted);
+}
+
+.qc-modal-stat strong {
+    font-size: 0.94rem;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.qc-modal-yield {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.qc-modal-yield-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.qc-modal-yield-row strong {
+    color: var(--erp-cyan);
+}
+
+.qc-modal-notes {
+    background: rgba(0, 210, 255, 0.05);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.qc-modal-notes[hidden] {
+    display: none;
+}
+
+.qc-modal-notes span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-cyan);
+    margin-bottom: 3px;
+}
+
+.qc-modal-notes p {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+}
+
+.qc-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.qc-modal-footer strong {
+    color: #e2e8f0;
+}
+
+/* =========================================================
+   8. RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1200px) {
+    .qc-inspector-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+
+    .qc-responsive-table th,
+    .qc-responsive-table td {
+        padding: 12px;
+    }
+
+    .cell-batch {
+        min-width: 175px;
+    }
+}
+
+@media (max-width: 900px) {
+    .qc-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Mobile Card Layout */
+@media (max-width: 768px) {
+    .qc-header-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    /* Row 1: Dashboard (left) + Record Badge (right) | Row 2: Full-width title */
+    .qc-top-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .qc-title-wrap {
+        display: contents;
+    }
+
+    .qc-header-card .erp-back-btn {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        padding: 6px 10px;
+        font-size: 0.73rem;
+    }
+
+    .qc-header-card .erp-count-badge {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        padding: 4px 10px;
+        font-size: 0.71rem;
+    }
+
+    .qc-title-wrap>div {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .qc-header-card .erp-module-heading {
+        font-size: 1.15rem;
+    }
+
+    .qc-sub {
+        font-size: 0.72rem;
+    }
+
+    .qc-kpi-strip {
+        gap: 8px;
+    }
+
+    .qc-kpi-tile {
+        padding: 8px 10px 8px 12px;
+        border-radius: 9px;
+    }
+
+    .qc-kpi-tile span {
+        font-size: 0.59rem;
+    }
+
+    .qc-kpi-tile strong {
+        font-size: 1.05rem;
+    }
+
+    .qc-kpi-tile small {
+        font-size: 0.64rem;
+    }
+
+    .qc-mix-box {
+        padding: 9px 11px;
+        gap: 7px;
+    }
+
+    .qc-mix-title {
+        font-size: 0.66rem;
+    }
+
+    .qc-mix-legend {
+        gap: 4px 10px;
+    }
+
+    .qc-legend-btn {
+        font-size: 0.69rem;
+        padding: 1px 2px;
+        gap: 5px;
+    }
+
+    /* Full-Width Segmented Tabs */
+    .qc-view-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        min-width: 0;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .qc-tab-btn {
+        min-width: 0;
+        gap: 6px;
+        padding: 8px 6px;
+        font-size: 0.73rem;
+        white-space: nowrap;
+    }
+
+    .qc-tab-btn span:not(.erp-icon) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .qc-tab-btn b {
+        min-width: 18px;
+        padding: 1px 6px;
+        font-size: 0.63rem;
+        flex-shrink: 0;
+    }
+
+    /* Inset Toolbar: Single-Row Swipeable Filter Strip + Side-by-Side Selects */
+    .qc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        padding: 10px;
+        border-radius: 11px;
+    }
+
+    .qc-filter-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+        padding: 4px 2px;
+        margin: -4px -2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .qc-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .qc-filter-chip {
+        flex: 0 0 auto;
+        min-height: 30px;
+        padding: 5px 12px;
+        font-size: 0.71rem;
+    }
+
+    .qc-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 7px;
+        width: 100%;
+        min-width: 0;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .qc-select {
+        width: 100%;
+        min-height: 34px;
+        padding: 6px 26px 6px 10px;
+        background-position: right 8px center;
+        background-size: 13px 13px;
+        font-size: 0.73rem;
+    }
+
+    /* Floating Mobile QC Inspection Cards */
+    .qc-table-card,
+    .qc-table-card:hover {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .qc-table-card .erp-table-wrap {
+        overflow: visible;
+    }
+
+    .qc-responsive-table thead {
+        display: none;
+    }
+
+    .qc-responsive-table,
+    .qc-responsive-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .qc-responsive-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        background: linear-gradient(180deg, rgba(13, 21, 48, 0.96), rgba(8, 13, 30, 0.99));
+        border: 1px solid rgba(0, 210, 255, 0.16);
+        border-radius: 13px;
+        padding: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+
+    .qc-responsive-table tbody tr.is-failed {
+        border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .qc-row.is-failed td:first-child {
+        box-shadow: none;
+    }
+
+    .qc-responsive-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .qc-responsive-table td {
+        padding: 0;
+        border: none;
+        min-width: 0;
+    }
+
+    .qc-responsive-table .cell-index {
+        display: none;
+    }
+
+    .qc-responsive-table .cell-batch {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .qc-product {
+        font-size: 0.92rem;
+        line-height: 1.3;
+    }
+
+    .qc-responsive-table .cell-yield {
+        grid-column: 1 / -1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        padding: 7px 10px;
+    }
+
+    .qc-yield-top {
+        margin-bottom: 2px;
+    }
+
+    .qc-responsive-table .cell-inspector,
+    .qc-responsive-table .cell-defects {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        padding: 7px 9px;
+    }
+
+    .qc-inspector-name,
+    .qc-defect-val {
+        font-size: 0.8rem;
+    }
+
+    .qc-responsive-table .cell-yield::before,
+    .qc-responsive-table .cell-inspector::before,
+    .qc-responsive-table .cell-defects::before,
+    .qc-responsive-table .cell-date::before {
+        content: attr(data-label);
+        font-size: 0.58rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.55px;
+        color: var(--erp-muted);
+    }
+
+    /* Seamless Footer Row: Inspected Date (left) + Result Pill (right) */
+    .qc-responsive-table .cell-date {
+        order: 1;
+        grid-column: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        align-self: stretch;
+        padding-top: 9px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .qc-responsive-table .cell-status {
+        order: 2;
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        align-self: stretch;
+        padding-top: 9px;
+        margin-left: -8px;
+        padding-left: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .qc-date {
+        font-size: 0.76rem;
+    }
+
+    .qc-responsive-table .erp-status-pill {
+        font-size: 0.68rem;
+        padding: 4px 10px;
+    }
+
+    /* Inspector Cards: Strictly Single-Column Within Viewport */
+    .qc-inspector-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .qc-inspector-card {
+        padding: 12px;
+        gap: 11px;
+    }
+
+    .qc-insp-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 0.86rem;
+    }
+
+    .qc-insp-id h3 {
+        font-size: 0.86rem;
+    }
+
+    .qc-insp-id small {
+        font-size: 0.68rem;
+    }
+
+    .qc-insp-head .erp-status-pill {
+        font-size: 0.66rem;
+        padding: 3px 8px;
+    }
+
+    .qc-insp-metrics {
+        padding: 8px 9px;
+        gap: 6px;
+    }
+
+    .qc-insp-metrics strong {
+        font-size: 0.82rem;
+    }
+
+    .qc-insp-foot {
+        padding-top: 9px;
+    }
+
+    .qc-insp-defects {
+        font-size: 0.72rem;
+    }
+
+    .qc-insp-jump {
+        font-size: 0.7rem;
+        padding: 5px 10px;
+    }
+
+    /* Bottom-Sheet Modal on Phone */
+    .qc-modal-backdrop {
+        align-items: flex-end;
+        padding: 10px;
+    }
+
+    .qc-modal {
+        border-radius: 16px 16px 12px 12px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 340px) {
+    .qc-controls {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .qc-responsive-table .cell-date,
+    .qc-responsive-table .cell-status {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        margin-left: 0;
+        padding-left: 0;
+        border-top: none;
+        padding-top: 4px;
+    }
+
+    .qc-modal-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

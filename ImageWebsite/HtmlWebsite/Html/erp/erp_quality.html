@@ -1,0 +1,361 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Monitor batch quality inspections, pass rates, defect logs, and QA inspector audits in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Quality Control, QC Inspection, Defect Tracking, Batch Audit, Manufacturing QA ERP{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track live batch quality inspections, pass rates, defect counts, and QA performance in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="../CSS/erp/erp_quality.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- Quality Control Header Card -->
+<section class="erp-card qc-header-card">
+    <div class="qc-top-row">
+        <div class="qc-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="qc-sub">Batch inspections, defect monitoring &amp; QA pass-rate tracking</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ qc_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card QC KPI Strip -->
+    <div class="qc-kpi-strip">
+        {% for stat in qc_stats %}
+        <div class="qc-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Quality Outcome Mix Bar -->
+    {% if status_mix.has_data %}
+    <div class="qc-mix-box">
+        <div class="qc-mix-head">
+            <span class="qc-mix-title">Inspection Outcome Mix</span>
+            <div class="qc-mix-legend">
+                {% for seg in status_mix.segments %}
+                <button type="button" class="qc-legend-btn" data-jump-status="{{ seg.key }}">
+                    <i class="dot {{ seg.tone }}"></i> {{ seg.label }} <strong>{{ seg.pct }}%</strong>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="qc-mix-bar" role="img" aria-label="Quality inspection outcome breakdown">
+            {% for seg in status_mix.segments %}
+            <button type="button"
+                    class="qc-mix-seg {{ seg.tone }}"
+                    data-width="{{ seg.pct }}"
+                    data-jump-status="{{ seg.key }}"
+                    title="Filter {{ seg.label }} ({{ seg.pct }}%)"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- View Tabs (Inspections vs Inspectors) -->
+    <div class="qc-view-tabs" role="tablist" aria-label="Quality control views">
+        <button type="button" class="qc-tab-btn active" role="tab" aria-selected="true" data-tab="inspections">
+            <span class="erp-icon" data-icon="check"></span>
+            <span>Inspections</span>
+            <b>{{ qc_rows|length }}</b>
+        </button>
+        <button type="button" class="qc-tab-btn" role="tab" aria-selected="false" data-tab="inspectors">
+            <span class="erp-icon" data-icon="users"></span>
+            <span>Inspectors</span>
+            <b>{{ inspector_cards|length }}</b>
+        </button>
+    </div>
+
+    <!-- Inspections Filter & Sort Toolbar -->
+    <div class="qc-toolbar" id="qcOrdersToolbar">
+        <div class="qc-filter-bar" id="erpStatusFilters">
+            <button type="button" class="qc-filter-chip active" data-filter="ALL">All ({{ qc_rows|length }})</button>
+            {% for st in status_filters %}
+            <button type="button" class="qc-filter-chip" data-filter="{{ st.key }}">
+                {{ st.label }} ({{ st.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="qc-controls">
+            {% if inspector_filter_options %}
+            <select class="erp-select qc-select" id="qcInspectorFilter" aria-label="Filter by inspector">
+                <option value="ALL" selected>All Inspectors</option>
+                {% for iname in inspector_filter_options %}
+                <option value="{{ iname }}">{{ iname }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="erp-select qc-select" id="qcSortSelect" aria-label="Sort inspections">
+                <option value="default" selected>Sort: Default</option>
+                <option value="date_desc">Date: Newest</option>
+                <option value="date_asc">Date: Oldest</option>
+                <option value="defects_desc">Defects: High-Low</option>
+                <option value="yield_asc">Yield: Low-High</option>
+                <option value="batch_asc">Batch: A-Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- TAB 1: Quality Inspections Table (Desktop) / Cards (Mobile) -->
+<section class="erp-card qc-table-card" id="qcInspectionsSection">
+    {% if qc_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table qc-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>Batch / Order</th>
+                    <th>Inspector</th>
+                    <th>Quality Yield</th>
+                    <th>Defects</th>
+                    <th>Inspected On</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in qc_rows %}
+                <tr class="qc-row {% if row.is_failed %}is-failed{% endif %}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-code="{{ row.qc_code }}"
+                    data-order="{{ row.order_ref }}"
+                    data-product="{{ row.product_name }}"
+                    data-inspector="{{ row.inspector_name }}"
+                    data-stage="{{ row.stage_label }}"
+                    data-sample="{{ row.sample_display }}"
+                    data-defects="{{ row.defects_num }}"
+                    data-defects-display="{{ row.defects_display }}"
+                    data-yield="{{ row.yield_pct }}"
+                    data-yield-display="{{ row.yield_display }}"
+                    data-date-iso="{{ row.date_iso }}"
+                    data-date-display="{{ row.date_display }}"
+                    data-status="{{ row.status_key }}"
+                    data-status-label="{{ row.status_label }}"
+                    data-status-tone="{{ row.status_tone }}"
+                    data-stage-step="{{ row.stage_step }}"
+                    data-failed="{{ row.is_failed|yesno:'1,0' }}"
+                    data-notes="{{ row.notes }}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-batch" data-label="Batch / Order">
+                        <span class="qc-code">{{ row.qc_code }}</span>
+                        <strong class="qc-product">{{ row.product_name }}</strong>
+                        <small class="qc-meta">Order: {{ row.order_ref }}</small>
+                    </td>
+
+                    <td class="cell-inspector" data-label="Inspector">
+                        <strong class="qc-inspector-name">{{ row.inspector_name }}</strong>
+                        {% if row.stage_label %}
+                        <small class="qc-meta">{{ row.stage_label }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-yield" data-label="Quality Yield">
+                        <div class="qc-yield-top">
+                            <strong>{{ row.yield_display }}</strong>
+                            {% if row.sample_display %}<small>{{ row.sample_display }}</small>{% endif %}
+                        </div>
+                        <div class="qc-yield-bar">
+                            <div class="progress-track">
+                                <div class="progress-fill tone-{{ row.status_tone }}" data-progress="{{ row.yield_pct }}"></div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="cell-defects" data-label="Defects">
+                        <strong class="qc-defect-val {% if row.defects_num > 0 %}has-defects{% endif %}">
+                            {{ row.defects_display }}
+                        </strong>
+                        {% if row.is_failed %}
+                        <span class="qc-alert-tag">Action Req.</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-date" data-label="Inspected On">
+                        <span class="qc-date">{{ row.date_display }}</span>
+                    </td>
+
+                    <td class="cell-status" data-label="Result">
+                        <span class="erp-status-pill tone-{{ row.status_tone }}">{{ row.status_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="qc-no-matches" id="qcNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching QC inspections</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="qc-reset-btn" id="qcResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="check"></span>
+        <h4>No Quality Inspections Found</h4>
+        <p>Add QC records from the Django Admin panel under <strong>ERP Management</strong> to monitor batch quality here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- TAB 2: QA Inspectors Summary Grid -->
+<section class="qc-inspectors-section" id="qcInspectorsSection" hidden>
+    {% if inspector_cards %}
+    <div class="qc-inspector-grid" id="qcInspectorGrid">
+        {% for insp in inspector_cards %}
+        <article class="erp-card qc-inspector-card" data-inspector-name="{{ insp.name|lower }}">
+            <div class="qc-insp-head">
+                <div class="qc-insp-avatar">{{ insp.initial }}</div>
+                <div class="qc-insp-id">
+                    <h3>{{ insp.name }}</h3>
+                    <small>Last audit: {{ insp.last_audit_display }}</small>
+                </div>
+                <span class="erp-status-pill tone-{{ insp.status_tone }}">{{ insp.status_label }}</span>
+            </div>
+
+            <div class="qc-insp-metrics">
+                <div>
+                    <span>Audits</span>
+                    <strong>{{ insp.total_count }}</strong>
+                </div>
+                <div>
+                    <span>Passed</span>
+                    <strong>{{ insp.passed_count }}</strong>
+                </div>
+                <div>
+                    <span>Failed</span>
+                    <strong>{{ insp.failed_count }}</strong>
+                </div>
+            </div>
+
+            <div class="qc-insp-progress">
+                <div class="qc-insp-progress-row">
+                    <span>Batch Pass Rate</span>
+                    <strong>{{ insp.pass_rate }}%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" data-progress="{{ insp.pass_rate }}"></div>
+                </div>
+            </div>
+
+            <div class="qc-insp-foot">
+                <span class="qc-insp-defects">Defects Logged: <strong>{{ insp.defects_total }}</strong></span>
+                <button type="button" class="qc-insp-jump" data-filter-inspector="{{ insp.name }}">
+                    View Audits &rarr;
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="erp-card qc-no-matches" id="qcInspectorNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="users"></span>
+        <h4>No matching inspectors</h4>
+        <p>Try a different inspector name in the search bar.</p>
+    </div>
+    {% else %}
+    <div class="erp-card erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="users"></span>
+        <h4>No Inspector Analytics Yet</h4>
+        <p>Inspector performance summaries populate automatically as QC audits are recorded.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect QC Audit Modal -->
+<div class="qc-modal-backdrop" id="qcDetailModal" aria-hidden="true">
+    <div class="qc-modal" role="dialog" aria-modal="true" aria-labelledby="qcModalTitle">
+        <div class="qc-modal-head">
+            <div>
+                <span class="qc-code" id="qcModalCode"></span>
+                <h3 id="qcModalTitle"></h3>
+            </div>
+            <button type="button" class="qc-modal-close" id="qcModalClose" aria-label="Close inspection details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="qc-modal-status-row">
+            <span class="erp-status-pill" id="qcModalStatus"></span>
+            <span class="qc-alert-tag" id="qcModalFailedTag" hidden>Rejected Batch</span>
+        </div>
+
+        <!-- 3-Step Inspection Lifecycle Stepper -->
+        <div class="qc-modal-stepper" id="qcModalStepper">
+            <div class="qc-step" data-step="1">
+                <span class="qc-step-dot"></span>
+                <small>Queued</small>
+            </div>
+            <div class="qc-step" data-step="2">
+                <span class="qc-step-dot"></span>
+                <small>Inspecting</small>
+            </div>
+            <div class="qc-step" data-step="3">
+                <span class="qc-step-dot"></span>
+                <small id="qcStepFinalLabel">Passed</small>
+            </div>
+        </div>
+
+        <div class="qc-modal-grid">
+            <div class="qc-modal-stat">
+                <span>Production Order</span>
+                <strong id="qcModalOrder"></strong>
+            </div>
+            <div class="qc-modal-stat">
+                <span>QA Inspector</span>
+                <strong id="qcModalInspector"></strong>
+            </div>
+            <div class="qc-modal-stat">
+                <span>Sample / Batch Size</span>
+                <strong id="qcModalSample"></strong>
+            </div>
+            <div class="qc-modal-stat">
+                <span>Defects Found</span>
+                <strong id="qcModalDefects"></strong>
+            </div>
+        </div>
+
+        <div class="qc-modal-yield">
+            <div class="qc-modal-yield-row">
+                <span>Batch Quality Yield</span>
+                <strong id="qcModalYieldPct"></strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="qcModalYieldBar"></div>
+            </div>
+        </div>
+
+        <div class="qc-modal-notes" id="qcModalNotesBox" hidden>
+            <span>Inspection Remarks / Defect Log</span>
+            <p id="qcModalNotes"></p>
+        </div>
+
+        <div class="qc-modal-footer">
+            <span>Stage: <strong id="qcModalStage"></strong></span>
+            <span>Inspected: <strong id="qcModalDate"></strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="../JavaScript/erp/erp_quality.js?v={% now 'U' %}"></script>
+{% endblock %}

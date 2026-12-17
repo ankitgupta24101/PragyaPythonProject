@@ -53,6 +53,7 @@ urlpatterns = [
     path('erp-dashboard/inventory/', views.erp_inventory_view, name='erp_inventory'),
     path('erp-dashboard/purchase/', views.erp_purchase_view, name='erp_purchase'),
     path('erp-dashboard/sales/', views.erp_sales_view, name='erp_sales'),
+    path('erp-dashboard/quality/', views.erp_quality_view, name='erp_quality'),
     path('erp-dashboard/<slug:module_slug>/', views.erp_module_view, name='erp_module_detail'),
 
     # 301 Redirects from old /erp/ URLs

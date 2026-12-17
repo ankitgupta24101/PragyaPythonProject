@@ -2318,31 +2318,322 @@ def erp_sales_view(request):
     }
     return render(request, 'erp/erp_sales.html', context)
 
+ERP_QC_STATUS_META = {
+    'PASSED': ('Passed', 'green', 3, 1),
+    'APPROVED': ('Passed', 'green', 3, 2),
+    'PENDING': ('Pending', 'amber', 2, 3),
+    'IN_PROGRESS': ('Inspecting', 'cyan', 2, 4),
+    'REWORK': ('Rework', 'purple', 2, 5),
+    'FAILED': ('Failed', 'red', 3, 6),
+    'REJECTED': ('Failed', 'red', 3, 7),
+}
+
+
+def _build_quality_module_context():
+    qs = ERPQualityInspection.objects.all()
+    if hasattr(ERPQualityInspection, 'production_order'):
+        qs = qs.select_related('production_order')
+    inspections = list(qs.order_by('-id'))
+
+    qc_rows = []
+    status_counts = {}
+    status_labels = {}
+    inspector_stats = {}
+
+    passed_count = 0
+    pending_count = 0
+    failed_count = 0
+    total_defects = 0
+
+    for qc in inspections:
+        prod_order = getattr(qc, 'production_order', None)
+        order_ref = (
+            getattr(prod_order, 'order_number', None)
+            or getattr(qc, 'order_number', None)
+            or getattr(qc, 'batch_number', None)
+            or f"PRD-{qc.id:03d}"
+        )
+        qc_code = (
+            getattr(qc, 'inspection_code', None)
+            or getattr(qc, 'qc_number', None)
+            or f"QC {order_ref}"
+        )
+        product_name = (
+            getattr(prod_order, 'product_name', None)
+            or getattr(prod_order, 'item_name', None)
+            or getattr(qc, 'product_name', None)
+            or getattr(qc, 'item_name', None)
+            or f"Batch {order_ref}"
+        )
+
+        insp_obj = (
+            getattr(qc, 'inspector', None)
+            or getattr(qc, 'inspected_by', None)
+            or getattr(qc, 'checked_by', None)
+        )
+        if insp_obj is not None and not isinstance(insp_obj, str):
+            inspector_name = (
+                (insp_obj.get_full_name().strip() if hasattr(insp_obj, 'get_full_name') else '')
+                or getattr(insp_obj, 'name', None)
+                or getattr(insp_obj, 'username', None)
+                or str(insp_obj)
+            )
+        else:
+            inspector_name = (
+                getattr(qc, 'inspector_name', None)
+                or (insp_obj if isinstance(insp_obj, str) and insp_obj.strip() else None)
+                or 'QA Lab Team'
+            )
+
+        status_raw = (
+            getattr(qc, 'status', None)
+            or getattr(qc, 'result', None)
+            or 'PENDING'
+        )
+        status_key = str(status_raw).upper()
+        default_label, tone, stage_step, _ = ERP_QC_STATUS_META.get(
+            status_key, (status_key.replace('_', ' ').title(), 'cyan', 2, 99)
+        )
+        if hasattr(qc, 'get_status_display'):
+            status_label = qc.get_status_display()
+        elif hasattr(qc, 'get_result_display'):
+            status_label = qc.get_result_display()
+        else:
+            status_label = default_label
+
+        is_passed = status_key in ('PASSED', 'APPROVED')
+        is_failed = status_key in ('FAILED', 'REJECTED')
+        is_pending = status_key in ('PENDING', 'IN_PROGRESS')
+
+        if is_passed:
+            passed_count += 1
+        elif is_failed:
+            failed_count += 1
+        else:
+            pending_count += 1
+
+        defects_val = int(
+            getattr(qc, 'defects_found', None)
+            or getattr(qc, 'defect_count', None)
+            or getattr(qc, 'rejected_quantity', None)
+            or getattr(qc, 'failed_quantity', None)
+            or 0
+        )
+        total_defects += defects_val
+
+        sample_qty = (
+            getattr(qc, 'inspected_quantity', None)
+            or getattr(qc, 'sample_size', None)
+            or getattr(qc, 'checked_quantity', None)
+            or getattr(prod_order, 'completed_quantity', None)
+            or getattr(prod_order, 'target_quantity', None)
+            or getattr(prod_order, 'quantity', None)
+        )
+        unit = getattr(prod_order, 'unit', '') if prod_order else ''
+        if sample_qty:
+            sample_str = f"{float(sample_qty):,.2f}".rstrip('0').rstrip('.')
+            sample_display = f"{sample_str} {unit or 'pcs'}".strip()
+        else:
+            sample_display = ''
+
+        explicit_yield = getattr(qc, 'pass_rate', None) or getattr(qc, 'quality_score', None)
+        if explicit_yield is not None:
+            yield_pct = max(0, min(100, round(float(explicit_yield))))
+            yield_display = f"{yield_pct}%"
+        elif is_pending:
+            yield_pct = 50
+            yield_display = 'Awaiting QC'
+        elif sample_qty and float(sample_qty) > 0:
+            yield_pct = max(0, min(100, round(((float(sample_qty) - defects_val) / float(sample_qty)) * 100)))
+            yield_display = f"{yield_pct}%"
+        elif is_passed:
+            yield_pct = 100
+            yield_display = '100%'
+        elif is_failed:
+            yield_pct = 35
+            yield_display = 'Failed'
+        else:
+            yield_pct = 65
+            yield_display = 'Rework'
+
+        insp_date = (
+            getattr(qc, 'inspection_date', None)
+            or getattr(qc, 'inspected_at', None)
+            or getattr(qc, 'updated_at', None)
+            or getattr(qc, 'created_at', None)
+        )
+        date_only = insp_date.date() if hasattr(insp_date, 'date') else insp_date
+
+        stage_label = (
+            getattr(qc, 'inspection_type', None)
+            or getattr(qc, 'stage', None)
+            or (prod_order.get_current_stage_display() if prod_order and hasattr(prod_order, 'get_current_stage_display') else None)
+            or 'Final Inspection'
+        )
+        notes = (
+            getattr(qc, 'notes', None)
+            or getattr(qc, 'remarks', None)
+            or getattr(qc, 'defect_details', None)
+            or getattr(qc, 'comments', None)
+            or ''
+        )
+
+        status_counts[status_key] = status_counts.get(status_key, 0) + 1
+        status_labels[status_key] = status_label
+
+        ist = inspector_stats.setdefault(inspector_name, {
+            'total': 0,
+            'passed': 0,
+            'failed': 0,
+            'pending': 0,
+            'defects': 0,
+            'last_date': None,
+        })
+        ist['total'] += 1
+        if is_passed:
+            ist['passed'] += 1
+        elif is_failed:
+            ist['failed'] += 1
+        else:
+            ist['pending'] += 1
+        ist['defects'] += defects_val
+        if date_only and (ist['last_date'] is None or date_only > ist['last_date']):
+            ist['last_date'] = date_only
+
+        qc_rows.append({
+            'qc_code': qc_code,
+            'order_ref': order_ref,
+            'product_name': product_name,
+            'inspector_name': inspector_name,
+            'stage_label': stage_label,
+            'sample_display': sample_display,
+            'defects_num': defects_val,
+            'defects_display': f"{defects_val} defect{'s' if defects_val != 1 else ''}" if defects_val > 0 else '0 defects',
+            'yield_pct': yield_pct,
+            'yield_display': yield_display,
+            'date_iso': date_only.isoformat() if date_only else '',
+            'date_display': date_only.strftime('%d %b %Y') if date_only else ('Pending' if is_pending else '—'),
+            'status_key': status_key,
+            'status_label': status_label,
+            'status_tone': tone,
+            'stage_step': stage_step,
+            'is_failed': is_failed,
+            'notes': notes,
+        })
+
+    inspector_cards = []
+    for iname, st in sorted(inspector_stats.items(), key=lambda x: x[1]['total'], reverse=True):
+        completed = st['passed'] + st['failed']
+        pass_rate = round((st['passed'] / completed) * 100) if completed > 0 else 0
+        inspector_cards.append({
+            'name': iname,
+            'initial': iname[:1].upper() if iname else 'Q',
+            'total_count': st['total'],
+            'passed_count': st['passed'],
+            'failed_count': st['failed'],
+            'defects_total': st['defects'],
+            'pass_rate': pass_rate,
+            'last_audit_display': st['last_date'].strftime('%d %b %Y') if st['last_date'] else '—',
+            'status_label': 'Pending Queue' if st['pending'] > 0 else 'Up to Date',
+            'status_tone': 'amber' if st['pending'] > 0 else 'green',
+        })
+
+    total_records = len(qc_rows)
+    completed_total = passed_count + failed_count
+    pass_rate_overall = round((passed_count / completed_total) * 100) if completed_total > 0 else 0
+
+    sorted_status_keys = sorted(
+        status_counts.keys(),
+        key=lambda k: ERP_QC_STATUS_META.get(k, ('', 'cyan', 2, 99))[3],
+    )
+
+    status_filters = [
+        {'key': k, 'label': status_labels[k], 'count': status_counts[k]}
+        for k in sorted_status_keys
+    ]
+
+    mix_segments = []
+    if total_records > 0:
+        for k in sorted_status_keys:
+            tone = ERP_QC_STATUS_META.get(k, ('', 'cyan', 2, 99))[1]
+            mix_segments.append({
+                'key': k,
+                'label': status_labels[k],
+                'tone': tone,
+                'pct': round((status_counts[k] / total_records) * 100),
+            })
+
+    return {
+        'qc_rows': qc_rows,
+        'inspector_cards': inspector_cards,
+        'inspector_filter_options': sorted(inspector_stats.keys()),
+        'status_filters': status_filters,
+        'status_mix': {
+            'has_data': total_records > 0,
+            'segments': mix_segments,
+        },
+        'qc_stats': [
+            {
+                'label': 'Total Inspections',
+                'value': total_records,
+                'meta': f"{completed_total} completed · {pending_count} open",
+                'tone': 'cyan',
+            },
+            {
+                'label': 'QA Pass Rate',
+                'value': f"{pass_rate_overall}%",
+                'meta': f"{passed_count} passed of {completed_total} audited",
+                'tone': 'green' if pass_rate_overall >= 75 else 'amber',
+            },
+            {
+                'label': 'Pending QC',
+                'value': pending_count,
+                'meta': 'Awaiting lab sign-off',
+                'tone': 'amber',
+            },
+            {
+                'label': 'Failed / Rejected',
+                'value': failed_count,
+                'meta': f"{total_defects} total defects logged",
+                'tone': 'red' if failed_count else 'green',
+            },
+        ],
+    }
+
+
+@never_cache
+def erp_quality_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'quality',
+        'module_title': 'Quality Control (QC)',
+        **_build_quality_module_context(),
+    }
+    return render(request, 'erp/erp_quality.html', context)
+
 @never_cache
 def erp_module_view(request, module_slug):
-    if module_slug == 'production':
-        return erp_production_view(request)
-    if module_slug == 'inventory':
-        return erp_inventory_view(request)
-    if module_slug == 'purchase':
-        return erp_purchase_view(request)
-    if module_slug == 'sales':
-        return erp_sales_view(request)
+    dedicated_views = {
+        'production': erp_production_view,
+        'inventory': erp_inventory_view,
+        'purchase': erp_purchase_view,
+        'sales': erp_sales_view,
+        'quality': erp_quality_view,
+    }
 
-    module_map = {
-        'inventory': ('Raw Material & Inventory Management', ERPInventoryItem),
-        'purchase': ('Purchase & Vendor Management', ERPPurchaseOrder),
-        'production': ('Production Planning & Job Work', ERPProductionOrder),
-        'quality': ('Quality Control (QC)', ERPQualityInspection),
+    if view_func := dedicated_views.get(module_slug):
+        return view_func(request)
+
+    fallback_modules = {
         'maintenance': ('Machine & Maintenance Management', ERPMachine),
-        'sales': ('Sales & Dispatch', ERPSalesOrder),
         'finance': ('Finance & Accounts', ERPFinancialRecord),
         'hr': ('HR & Payroll', ERPEmployee),
     }
 
-    title, model_cls = module_map.get(
-        module_slug, ('Raw Material & Inventory Management', ERPInventoryItem)
-    )
+    if module_slug not in fallback_modules:
+        return erp_inventory_view(request)
+
+    title, model_cls = fallback_modules[module_slug]
 
     context = {
         **_get_erp_shell_context(request),

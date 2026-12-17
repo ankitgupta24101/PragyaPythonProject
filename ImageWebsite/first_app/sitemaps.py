@@ -29,6 +29,7 @@ class StaticViewSitemap(Sitemap):
             "process_text",
             "summarize_text",
             "save_execution",
+            "erp_analytics_api",
             
             # Special files
             "robots",

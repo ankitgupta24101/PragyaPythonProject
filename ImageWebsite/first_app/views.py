@@ -2054,6 +2054,270 @@ def erp_purchase_view(request):
     }
     return render(request, 'erp/erp_purchase.html', context)
 
+ERP_SALES_STATUS_META = {
+    'PENDING': ('Pending', 'amber', 1, 1),
+    'CONFIRMED': ('Confirmed', 'cyan', 1, 2),
+    'IN_PRODUCTION': ('In Production', 'purple', 2, 3),
+    'READY_DISPATCH': ('Ready to Dispatch', 'cyan', 2, 4),
+    'DISPATCHED': ('Dispatched', 'cyan', 3, 5),
+    'DELIVERED': ('Delivered', 'green', 4, 6),
+    'COMPLETED': ('Delivered', 'green', 4, 7),
+    'CANCELLED': ('Cancelled', 'red', 0, 8),
+}
+
+
+def _build_sales_module_context():
+    today = timezone.localdate()
+    orders = list(ERPSalesOrder.objects.all().order_by('-id'))
+
+    total_revenue_raw = sum(
+        (Decimal(getattr(o, 'total_amount', getattr(o, 'amount', 0)) or 0) for o in orders),
+        Decimal('0'),
+    )
+    total_revenue_float = float(total_revenue_raw)
+
+    sales_rows = []
+    status_counts = {}
+    status_labels = {}
+    customer_stats = {}
+
+    delivered_count = 0
+    dispatched_count = 0
+    pending_count = 0
+    overdue_count = 0
+    pipeline_value = Decimal('0')
+
+    for so in orders:
+        order_number = (
+            getattr(so, 'order_number', None)
+            or getattr(so, 'so_number', None)
+            or f"SO-{so.id:04d}"
+        )
+
+        customer_obj = getattr(so, 'customer', None)
+        if customer_obj is not None:
+            customer_name = (
+                getattr(customer_obj, 'name', None)
+                or getattr(customer_obj, 'company_name', None)
+                or str(customer_obj)
+            )
+        else:
+            customer_name = (
+                getattr(so, 'customer_name', None)
+                or getattr(so, 'client_name', None)
+                or 'Walk-in / Direct Client'
+            )
+
+        item_obj = (
+            getattr(so, 'inventory_item', None)
+            or getattr(so, 'product', None)
+            or getattr(so, 'item', None)
+        )
+        product_name = (
+            getattr(so, 'product_name', None)
+            or getattr(item_obj, 'name', None)
+            or (str(item_obj) if item_obj else None)
+            or getattr(so, 'description', None)
+            or 'Forged Components Batch'
+        )
+
+        qty = getattr(so, 'quantity', None)
+        unit = getattr(so, 'unit', None) or (getattr(item_obj, 'unit', '') if item_obj else 'pcs')
+        if qty is not None:
+            qty_str = f"{float(qty):,.2f}".rstrip('0').rstrip('.')
+            qty_display = f"{qty_str} {unit}".strip()
+        else:
+            qty_display = ''
+
+        amount_raw = Decimal(getattr(so, 'total_amount', getattr(so, 'amount', 0)) or 0)
+        amount_num = float(amount_raw)
+        share_pct = round((amount_num / total_revenue_float) * 100, 1) if total_revenue_float > 0 else 0
+
+        status_key = str(getattr(so, 'status', 'PENDING') or 'PENDING').upper()
+        default_label, tone, stage_step, _ = ERP_SALES_STATUS_META.get(
+            status_key, (status_key.replace('_', ' ').title(), 'cyan', 1, 99)
+        )
+        status_label = so.get_status_display() if hasattr(so, 'get_status_display') else default_label
+
+        is_delivered = status_key in ('DELIVERED', 'COMPLETED')
+        is_dispatched = status_key == 'DISPATCHED'
+        is_cancelled = status_key == 'CANCELLED'
+
+        if is_delivered:
+            delivered_count += 1
+        elif is_dispatched:
+            dispatched_count += 1
+            pipeline_value += amount_raw
+        elif not is_cancelled:
+            pending_count += 1
+            pipeline_value += amount_raw
+
+        order_date = getattr(so, 'order_date', None) or getattr(so, 'created_at', None)
+        dispatch_date = (
+            getattr(so, 'dispatch_date', None)
+            or getattr(so, 'delivery_date', None)
+            or getattr(so, 'expected_delivery_date', None)
+        )
+
+        order_date_only = order_date.date() if hasattr(order_date, 'date') else order_date
+        dispatch_date_only = dispatch_date.date() if hasattr(dispatch_date, 'date') else dispatch_date
+
+        is_overdue = bool(
+            dispatch_date_only and not is_delivered and not is_cancelled and dispatch_date_only < today
+        )
+        if is_overdue:
+            overdue_count += 1
+
+        status_counts[status_key] = status_counts.get(status_key, 0) + 1
+        status_labels[status_key] = status_label
+
+        cs = customer_stats.setdefault(customer_name, {
+            'orders': 0,
+            'active': 0,
+            'delivered': 0,
+            'revenue': Decimal('0'),
+            'last_date': None,
+        })
+        cs['orders'] += 1
+        if is_delivered:
+            cs['delivered'] += 1
+        elif not is_cancelled:
+            cs['active'] += 1
+        cs['revenue'] += amount_raw
+        if order_date_only and (cs['last_date'] is None or order_date_only > cs['last_date']):
+            cs['last_date'] = order_date_only
+
+        destination = (
+            getattr(so, 'shipping_address', None)
+            or getattr(so, 'delivery_address', None)
+            or getattr(so, 'destination', None)
+            or getattr(so, 'city', None)
+            or ''
+        )
+        tracking_ref = (
+            getattr(so, 'tracking_number', None)
+            or getattr(so, 'lr_number', None)
+            or getattr(so, 'vehicle_number', None)
+            or ''
+        )
+
+        sales_rows.append({
+            'order_number': order_number,
+            'customer_name': customer_name,
+            'product_name': product_name,
+            'qty_display': qty_display,
+            'amount_num': amount_num,
+            'amount_display': f"₹ {amount_num:,.0f}" if amount_num else '₹ 0',
+            'revenue_share_pct': share_pct,
+            'order_date_iso': order_date_only.isoformat() if order_date_only else '',
+            'order_date_display': order_date_only.strftime('%d %b %Y') if order_date_only else '—',
+            'dispatch_date_display': dispatch_date_only.strftime('%d %b %Y') if dispatch_date_only else ('Delivered' if is_delivered else 'Scheduled'),
+            'is_overdue': is_overdue,
+            'status_key': status_key,
+            'status_label': status_label,
+            'status_tone': tone,
+            'stage_step': stage_step,
+            'destination': destination,
+            'tracking_ref': tracking_ref,
+            'notes': getattr(so, 'notes', '') or getattr(so, 'remarks', '') or '',
+        })
+
+    # Build Customer Cards sorted by highest revenue
+    customer_cards = []
+    for cname, st in sorted(customer_stats.items(), key=lambda x: x[1]['revenue'], reverse=True):
+        rev_val = float(st['revenue'])
+        rev_lakhs = round(rev_val / 100000, 2)
+        rev_display = f"₹ {rev_lakhs} L" if rev_val >= 100000 else f"₹ {int(rev_val):,}"
+        fulfillment_pct = round((st['delivered'] / st['orders']) * 100) if st['orders'] else 0
+        rev_share = round((rev_val / total_revenue_float) * 100, 1) if total_revenue_float > 0 else 0
+
+        customer_cards.append({
+            'name': cname,
+            'initial': cname[:1].upper() if cname else 'C',
+            'order_count': st['orders'],
+            'active_count': st['active'],
+            'total_revenue_display': rev_display,
+            'fulfillment_pct': fulfillment_pct,
+            'revenue_share_pct': rev_share,
+            'last_order_display': st['last_date'].strftime('%d %b %Y') if st['last_date'] else '—',
+            'status_label': 'Active' if st['active'] > 0 else 'Fulfilled',
+            'status_tone': 'cyan' if st['active'] > 0 else 'green',
+        })
+
+    total_orders = len(sales_rows)
+    fulfillment_pct = round((delivered_count / total_orders) * 100) if total_orders else 0
+    total_rev_lakhs = round(total_revenue_float / 100000, 2)
+    pipeline_lakhs = round(float(pipeline_value) / 100000, 2)
+
+    sorted_status_keys = sorted(
+        status_counts.keys(),
+        key=lambda k: ERP_SALES_STATUS_META.get(k, ('', 'cyan', 1, 99))[3],
+    )
+
+    status_filters = [
+        {'key': k, 'label': status_labels[k], 'count': status_counts[k]}
+        for k in sorted_status_keys
+    ]
+
+    mix_segments = []
+    if total_orders > 0:
+        for k in sorted_status_keys:
+            tone = ERP_SALES_STATUS_META.get(k, ('', 'cyan', 1, 99))[1]
+            mix_segments.append({
+                'key': k,
+                'label': status_labels[k],
+                'tone': tone,
+                'pct': round((status_counts[k] / total_orders) * 100),
+            })
+
+    return {
+        'sales_rows': sales_rows,
+        'customer_cards': customer_cards,
+        'customer_filter_options': sorted(customer_stats.keys()),
+        'status_filters': status_filters,
+        'status_mix': {
+            'has_data': total_orders > 0,
+            'segments': mix_segments,
+        },
+        'sales_stats': [
+            {
+                'label': 'Total Sales Orders',
+                'value': total_orders,
+                'meta': f"{delivered_count} delivered · {fulfillment_pct}% fulfilled",
+                'tone': 'cyan',
+            },
+            {
+                'label': 'Total Revenue',
+                'value': f"₹ {total_rev_lakhs} L" if total_revenue_float >= 100000 else f"₹ {int(total_revenue_raw):,}",
+                'meta': f"₹ {int(total_revenue_raw):,} booked",
+                'tone': 'green',
+            },
+            {
+                'label': 'Pending & In Transit',
+                'value': pending_count + dispatched_count,
+                'meta': f"{overdue_count} delayed" if overdue_count else f"{dispatched_count} dispatched · ₹ {pipeline_lakhs} L",
+                'tone': 'red' if overdue_count else 'amber',
+            },
+            {
+                'label': 'Active Customers',
+                'value': len(customer_cards),
+                'meta': f"{pending_count} orders awaiting dispatch",
+                'tone': 'purple',
+            },
+        ],
+    }
+
+
+@never_cache
+def erp_sales_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'sales',
+        'module_title': 'Sales & Dispatch',
+        **_build_sales_module_context(),
+    }
+    return render(request, 'erp/erp_sales.html', context)
+
 @never_cache
 def erp_module_view(request, module_slug):
     if module_slug == 'production':
@@ -2062,6 +2326,8 @@ def erp_module_view(request, module_slug):
         return erp_inventory_view(request)
     if module_slug == 'purchase':
         return erp_purchase_view(request)
+    if module_slug == 'sales':
+        return erp_sales_view(request)
 
     module_map = {
         'inventory': ('Raw Material & Inventory Management', ERPInventoryItem),

@@ -1,0 +1,355 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Track customer sales orders, dispatch pipelines, delivery milestones, and revenue performance in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Sales, Sales Order Management, Dispatch Tracking, Order Fulfillment, Customer Revenue ERP{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track live sales orders, dispatch milestones, customer revenue, and delivery status in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="../CSS/erp/erp_sales.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- Sales & Dispatch Header Card -->
+<section class="erp-card so-header-card">
+    <div class="so-top-row">
+        <div class="so-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="so-sub">Live customer orders, dispatch pipeline &amp; delivery tracking</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ sales_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card Sales KPI Strip -->
+    <div class="so-kpi-strip">
+        {% for stat in sales_stats %}
+        <div class="so-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Dispatch Status Mix Bar -->
+    {% if status_mix.has_data %}
+    <div class="so-mix-box">
+        <div class="so-mix-head">
+            <span class="so-mix-title">Dispatch Pipeline Mix</span>
+            <div class="so-mix-legend">
+                {% for seg in status_mix.segments %}
+                <button type="button" class="so-legend-btn" data-jump-status="{{ seg.key }}">
+                    <i class="dot {{ seg.tone }}"></i> {{ seg.label }} <strong>{{ seg.pct }}%</strong>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="so-mix-bar" role="img" aria-label="Sales dispatch status breakdown">
+            {% for seg in status_mix.segments %}
+            <button type="button"
+                    class="so-mix-seg {{ seg.tone }}"
+                    data-width="{{ seg.pct }}"
+                    data-jump-status="{{ seg.key }}"
+                    title="Filter {{ seg.label }} ({{ seg.pct }}%)"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- View Tabs (Sales Orders vs Customers) -->
+    <div class="so-view-tabs" role="tablist" aria-label="Sales views">
+        <button type="button" class="so-tab-btn active" role="tab" aria-selected="true" data-tab="orders">
+            <span class="erp-icon" data-icon="tag"></span>
+            <span>Sales Orders</span>
+            <b>{{ sales_rows|length }}</b>
+        </button>
+        <button type="button" class="so-tab-btn" role="tab" aria-selected="false" data-tab="customers">
+            <span class="erp-icon" data-icon="users"></span>
+            <span>Customers</span>
+            <b>{{ customer_cards|length }}</b>
+        </button>
+    </div>
+
+    <!-- Orders Filter & Sort Toolbar -->
+    <div class="so-toolbar" id="soOrdersToolbar">
+        <div class="so-filter-bar" id="erpStatusFilters">
+            <button type="button" class="so-filter-chip active" data-filter="ALL">All ({{ sales_rows|length }})</button>
+            {% for st in status_filters %}
+            <button type="button" class="so-filter-chip" data-filter="{{ st.key }}">
+                {{ st.label }} ({{ st.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="so-controls">
+            {% if customer_filter_options %}
+            <select class="erp-select so-select" id="soCustomerFilter" aria-label="Filter by customer">
+                <option value="ALL" selected>All Customers</option>
+                {% for cname in customer_filter_options %}
+                <option value="{{ cname }}">{{ cname }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="erp-select so-select" id="soSortSelect" aria-label="Sort sales orders">
+                <option value="default" selected>Sort: Default</option>
+                <option value="amount_desc">Value: High-Low</option>
+                <option value="amount_asc">Value: Low-High</option>
+                <option value="date_desc">Date: Newest</option>
+                <option value="date_asc">Date: Oldest</option>
+                <option value="customer_asc">Customer: A-Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- TAB 1: Sales Orders Table (Desktop) / Cards (Mobile) -->
+<section class="erp-card so-table-card" id="soOrdersSection">
+    {% if sales_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table so-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>Order / Customer</th>
+                    <th>Product &amp; Qty</th>
+                    <th>Order Date</th>
+                    <th>Dispatch / Due</th>
+                    <th>Order Value</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sales_rows %}
+                <tr class="so-row {% if row.is_overdue %}is-overdue{% endif %}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-so="{{ row.order_number }}"
+                    data-customer="{{ row.customer_name }}"
+                    data-product="{{ row.product_name }}"
+                    data-qty="{{ row.qty_display }}"
+                    data-amount="{{ row.amount_num }}"
+                    data-amount-display="{{ row.amount_display }}"
+                    data-share="{{ row.revenue_share_pct }}"
+                    data-order-date="{{ row.order_date_iso }}"
+                    data-order-date-display="{{ row.order_date_display }}"
+                    data-dispatch-display="{{ row.dispatch_date_display }}"
+                    data-overdue="{{ row.is_overdue|yesno:'1,0' }}"
+                    data-status="{{ row.status_key }}"
+                    data-status-label="{{ row.status_label }}"
+                    data-status-tone="{{ row.status_tone }}"
+                    data-stage-step="{{ row.stage_step }}"
+                    data-destination="{{ row.destination }}"
+                    data-tracking="{{ row.tracking_ref }}"
+                    data-notes="{{ row.notes }}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-so" data-label="Sales Order">
+                        <span class="so-code">{{ row.order_number }}</span>
+                        <strong class="so-customer">{{ row.customer_name }}</strong>
+                        {% if row.destination %}
+                        <small class="so-meta">{{ row.destination }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-product" data-label="Product / Qty">
+                        <strong class="so-product-name">{{ row.product_name }}</strong>
+                        {% if row.qty_display %}
+                        <small class="so-meta">Qty: {{ row.qty_display }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-order-date" data-label="Order Date">
+                        <span class="so-date">{{ row.order_date_display }}</span>
+                    </td>
+
+                    <td class="cell-dispatch" data-label="Dispatch / Due">
+                        <span class="so-date {% if row.is_overdue %}text-overdue{% endif %}">
+                            {{ row.dispatch_date_display }}
+                        </span>
+                        {% if row.is_overdue %}
+                        <small class="so-overdue-tag">Delayed</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-amount" data-label="Order Value">
+                        <strong class="so-amount">{{ row.amount_display }}</strong>
+                        <small class="so-share">{{ row.revenue_share_pct }}% share</small>
+                    </td>
+
+                    <td class="cell-status" data-label="Status">
+                        <span class="erp-status-pill tone-{{ row.status_tone }}">{{ row.status_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="so-no-matches" id="soNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching sales orders</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="so-reset-btn" id="soResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="tag"></span>
+        <h4>No Sales Orders Found</h4>
+        <p>Add sales orders from the Django Admin panel under <strong>ERP Management</strong> to see live revenue and dispatch data here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- TAB 2: Customer Summary Grid -->
+<section class="so-customers-section" id="soCustomersSection" hidden>
+    {% if customer_cards %}
+    <div class="so-customer-grid" id="soCustomerGrid">
+        {% for c in customer_cards %}
+        <article class="erp-card so-customer-card" data-customer-name="{{ c.name|lower }}">
+            <div class="so-cust-head">
+                <div class="so-cust-avatar">{{ c.initial }}</div>
+                <div class="so-cust-id">
+                    <h3>{{ c.name }}</h3>
+                    <small>Last order: {{ c.last_order_display }}</small>
+                </div>
+                <span class="erp-status-pill tone-{{ c.status_tone }}">{{ c.status_label }}</span>
+            </div>
+
+            <div class="so-cust-metrics">
+                <div>
+                    <span>Orders</span>
+                    <strong>{{ c.order_count }}</strong>
+                </div>
+                <div>
+                    <span>Active</span>
+                    <strong>{{ c.active_count }}</strong>
+                </div>
+                <div>
+                    <span>Revenue</span>
+                    <strong>{{ c.total_revenue_display }}</strong>
+                </div>
+            </div>
+
+            <div class="so-cust-progress">
+                <div class="so-cust-progress-row">
+                    <span>Fulfillment Rate</span>
+                    <strong>{{ c.fulfillment_pct }}%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" data-progress="{{ c.fulfillment_pct }}"></div>
+                </div>
+            </div>
+
+            <div class="so-cust-foot">
+                <span class="so-cust-share">Revenue Share: <strong>{{ c.revenue_share_pct }}%</strong></span>
+                <button type="button" class="so-cust-jump" data-filter-customer="{{ c.name }}">
+                    View Orders &rarr;
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="erp-card so-no-matches" id="soCustomerNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="users"></span>
+        <h4>No matching customers</h4>
+        <p>Try a different customer name in the search bar.</p>
+    </div>
+    {% else %}
+    <div class="erp-card erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="users"></span>
+        <h4>No Customer Records Yet</h4>
+        <p>Customer analytics populate automatically as sales orders are added.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect Sales & Dispatch Modal -->
+<div class="so-modal-backdrop" id="soDetailModal" aria-hidden="true">
+    <div class="so-modal" role="dialog" aria-modal="true" aria-labelledby="soModalTitle">
+        <div class="so-modal-head">
+            <div>
+                <span class="so-code" id="soModalCode"></span>
+                <h3 id="soModalTitle"></h3>
+            </div>
+            <button type="button" class="so-modal-close" id="soModalClose" aria-label="Close sales order details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="so-modal-status-row">
+            <span class="erp-status-pill" id="soModalStatus"></span>
+            <span class="so-overdue-tag" id="soModalOverdue" hidden>Dispatch Delayed</span>
+        </div>
+
+        <!-- 4-Step Dispatch Lifecycle Stepper -->
+        <div class="so-modal-stepper" id="soModalStepper">
+            <div class="so-step" data-step="1">
+                <span class="so-step-dot"></span>
+                <small>Pending</small>
+            </div>
+            <div class="so-step" data-step="2">
+                <span class="so-step-dot"></span>
+                <small>Production</small>
+            </div>
+            <div class="so-step" data-step="3">
+                <span class="so-step-dot"></span>
+                <small>Dispatched</small>
+            </div>
+            <div class="so-step" data-step="4">
+                <span class="so-step-dot"></span>
+                <small>Delivered</small>
+            </div>
+        </div>
+
+        <div class="so-modal-grid">
+            <div class="so-modal-stat">
+                <span>Product / Item</span>
+                <strong id="soModalProduct"></strong>
+            </div>
+            <div class="so-modal-stat">
+                <span>Quantity</span>
+                <strong id="soModalQty"></strong>
+            </div>
+            <div class="so-modal-stat">
+                <span>Order Date</span>
+                <strong id="soModalOrderDate"></strong>
+            </div>
+            <div class="so-modal-stat">
+                <span>Dispatch / Delivery</span>
+                <strong id="soModalDispatch"></strong>
+            </div>
+            <div class="so-modal-stat so-stat-wide">
+                <span>Total Order Value</span>
+                <strong id="soModalAmount"></strong>
+            </div>
+        </div>
+
+        <div class="so-modal-notes" id="soModalNotesBox" hidden>
+            <span>Dispatch Notes</span>
+            <p id="soModalNotes"></p>
+        </div>
+
+        <div class="so-modal-footer">
+            <span>Revenue Share: <strong id="soModalShare"></strong></span>
+            <span>Destination: <strong id="soModalDestination"></strong></span>
+            <span>Ref: <strong id="soModalTracking"></strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="../JavaScript/erp/erp_sales.js?v={% now 'U' %}"></script>
+{% endblock %}

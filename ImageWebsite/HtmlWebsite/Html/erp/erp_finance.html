@@ -1,0 +1,334 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Monitor revenue streams, operating expenses, net profit margins, and category-wise financial ledgers in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Finance, Accounts Ledger, Revenue Tracking, Expense Management, Manufacturing Cashflow ERP{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track live revenue, operating expenses, profit margins, and financial vouchers in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="/CSS/erp/erp_finance.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- Finance & Accounts Header Card -->
+<section class="erp-card fn-header-card">
+    <div class="fn-top-row">
+        <div class="fn-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="fn-sub">Live revenue ledger, operating expenses &amp; category cashflow analytics</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ finance_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card Financial KPI Strip -->
+    <div class="fn-kpi-strip">
+        {% for stat in finance_stats %}
+        <div class="fn-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Revenue vs Expense Cashflow Mix Bar -->
+    {% if cashflow_mix.has_data %}
+    <div class="fn-mix-box">
+        <div class="fn-mix-head">
+            <span class="fn-mix-title">Cashflow Volume Mix</span>
+            <div class="fn-mix-legend">
+                {% for seg in cashflow_mix.segments %}
+                <button type="button" class="fn-legend-btn" data-jump-type="{{ seg.key }}">
+                    <i class="dot {{ seg.tone }}"></i> {{ seg.label }} <strong>{{ seg.pct }}%</strong>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="fn-mix-bar" role="img" aria-label="Revenue versus expense cashflow breakdown">
+            {% for seg in cashflow_mix.segments %}
+            <button type="button"
+                    class="fn-mix-seg {{ seg.tone }}"
+                    data-width="{{ seg.pct }}"
+                    data-jump-type="{{ seg.key }}"
+                    title="Filter {{ seg.label }} ({{ seg.pct }}%)"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- View Tabs (Ledger vs Categories) -->
+    <div class="fn-view-tabs" role="tablist" aria-label="Finance views">
+        <button type="button" class="fn-tab-btn active" role="tab" aria-selected="true" data-tab="ledger">
+            <span class="erp-icon" data-icon="wallet"></span>
+            <span>Ledger</span>
+            <b>{{ finance_rows|length }}</b>
+        </button>
+        <button type="button" class="fn-tab-btn" role="tab" aria-selected="false" data-tab="categories">
+            <span class="erp-icon" data-icon="pie-chart"></span>
+            <span>Categories</span>
+            <b>{{ category_cards|length }}</b>
+        </button>
+    </div>
+
+    <!-- Ledger Filter & Sort Toolbar -->
+    <div class="fn-toolbar" id="fnLedgerToolbar">
+        <div class="fn-filter-bar" id="erpStatusFilters">
+            <button type="button" class="fn-filter-chip active" data-filter="ALL">All ({{ finance_rows|length }})</button>
+            {% for tf in type_filters %}
+            <button type="button" class="fn-filter-chip" data-filter="{{ tf.key }}">
+                {{ tf.label }} ({{ tf.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="fn-controls">
+            {% if category_filter_options %}
+            <select class="erp-select fn-select" id="fnCategoryFilter" aria-label="Filter by category">
+                <option value="ALL" selected>All Categories</option>
+                {% for cname in category_filter_options %}
+                <option value="{{ cname }}">{{ cname }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="erp-select fn-select" id="fnSortSelect" aria-label="Sort financial records">
+                <option value="default" selected>Sort: Default</option>
+                <option value="amount_desc">Amount: High-Low</option>
+                <option value="amount_asc">Amount: Low-High</option>
+                <option value="date_desc">Date: Newest</option>
+                <option value="date_asc">Date: Oldest</option>
+                <option value="category_asc">Category: A-Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- TAB 1: Transaction Ledger Table (Desktop) / Flat 3-Row Cards (Mobile) -->
+<section class="erp-card fn-table-card" id="fnLedgerSection">
+    {% if finance_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table fn-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>Voucher / Account</th>
+                    <th>Category</th>
+                    <th>Amount &amp; Share</th>
+                    <th>Date</th>
+                    <th>Mode / Ref</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in finance_rows %}
+                <tr class="fn-row is-{{ row.type_tone }}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-voucher="{{ row.voucher_code }}"
+                    data-title="{{ row.title }}"
+                    data-category="{{ row.category }}"
+                    data-type="{{ row.type_key }}"
+                    data-type-label="{{ row.type_label }}"
+                    data-type-tone="{{ row.type_tone }}"
+                    data-amount="{{ row.amount_num }}"
+                    data-amount-signed="{{ row.amount_signed }}"
+                    data-amount-compact="{{ row.amount_compact }}"
+                    data-share="{{ row.flow_share_pct }}"
+                    data-date-iso="{{ row.date_iso }}"
+                    data-date-display="{{ row.date_display }}"
+                    data-mode="{{ row.payment_mode }}"
+                    data-status="{{ row.record_status }}"
+                    data-notes="{{ row.notes }}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-entry" data-label="Voucher">
+                        <span class="fn-code">{{ row.voucher_code }}</span>
+                        <strong class="fn-title">{{ row.title }}</strong>
+                        {% if row.notes %}
+                        <small class="fn-meta">{{ row.notes|truncatechars:56 }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-category" data-label="Category">
+                        <strong class="fn-cat-val">{{ row.category }}</strong>
+                        <small class="fn-meta">{{ row.record_status }}</small>
+                    </td>
+
+                    <td class="cell-amount" data-label="Amount / Flow Share">
+                        <div class="fn-amt-top">
+                            <strong class="fn-amount tone-{{ row.type_tone }}">{{ row.amount_signed }}</strong>
+                            <small>{{ row.flow_share_pct }}% of {{ row.type_label|lower }}</small>
+                        </div>
+                        <div class="fn-amt-bar">
+                            <div class="progress-track">
+                                <div class="progress-fill tone-{{ row.type_tone }}" data-progress="{{ row.bar_pct }}"></div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="cell-date" data-label="Date">
+                        <span class="fn-date">{{ row.date_display }}</span>
+                    </td>
+
+                    <td class="cell-mode" data-label="Mode">
+                        <span class="fn-mode-val">{{ row.payment_mode }}</span>
+                        <small class="fn-meta">{{ row.record_status }}</small>
+                    </td>
+
+                    <td class="cell-type" data-label="Type">
+                        <span class="erp-status-pill tone-{{ row.type_tone }}">{{ row.type_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="fn-no-matches" id="fnNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching financial records</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="fn-reset-btn" id="fnResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="wallet"></span>
+        <h4>No Financial Records Found</h4>
+        <p>Add revenue and expense vouchers from the Django Admin panel under <strong>ERP Management</strong> to see live cashflow analytics here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- TAB 2: Category Breakdown Grid -->
+<section class="fn-categories-section" id="fnCategoriesSection" hidden>
+    {% if category_cards %}
+    <div class="fn-cat-grid" id="fnCategoryGrid">
+        {% for cat in category_cards %}
+        <article class="erp-card fn-cat-card" data-category-name="{{ cat.name|lower }}">
+            <div class="fn-cat-head">
+                <div class="fn-cat-avatar tone-{{ cat.tone }}">{{ cat.initial }}</div>
+                <div class="fn-cat-id">
+                    <h3>{{ cat.name }}</h3>
+                    <small>Last entry: {{ cat.last_date_display }}</small>
+                </div>
+                <span class="erp-status-pill tone-{{ cat.tone }}">{{ cat.type_label }}</span>
+            </div>
+
+            <div class="fn-cat-metrics">
+                <div>
+                    <span>Entries</span>
+                    <strong>{{ cat.count }}</strong>
+                </div>
+                <div>
+                    <span>Total</span>
+                    <strong>{{ cat.total_compact }}</strong>
+                </div>
+                <div>
+                    <span>Avg / Entry</span>
+                    <strong>{{ cat.avg_compact }}</strong>
+                </div>
+            </div>
+
+            <div class="fn-cat-progress">
+                <div class="fn-cat-progress-row">
+                    <span>Share of {{ cat.type_label }}</span>
+                    <strong>{{ cat.share_pct }}%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill tone-{{ cat.tone }}" data-progress="{{ cat.share_pct }}"></div>
+                </div>
+            </div>
+
+            <div class="fn-cat-foot">
+                <span class="fn-cat-exact">Booked: <strong>{{ cat.total_exact }}</strong></span>
+                <button type="button" class="fn-cat-jump" data-filter-category="{{ cat.name }}">
+                    View Entries &rarr;
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="erp-card fn-no-matches" id="fnCatNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="pie-chart"></span>
+        <h4>No matching categories</h4>
+        <p>Try a different category name in the search bar.</p>
+    </div>
+    {% else %}
+    <div class="erp-card erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="pie-chart"></span>
+        <h4>No Category Analytics Yet</h4>
+        <p>Category totals populate automatically as financial records are added.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect Voucher Detail Modal -->
+<div class="fn-modal-backdrop" id="fnDetailModal" aria-hidden="true">
+    <div class="fn-modal" role="dialog" aria-modal="true" aria-labelledby="fnModalTitle">
+        <div class="fn-modal-head">
+            <div>
+                <span class="fn-code" id="fnModalCode"></span>
+                <h3 id="fnModalTitle"></h3>
+            </div>
+            <button type="button" class="fn-modal-close" id="fnModalClose" aria-label="Close voucher details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="fn-modal-status-row">
+            <span class="erp-status-pill" id="fnModalType"></span>
+            <span class="fn-status-chip" id="fnModalStatus"></span>
+        </div>
+
+        <div class="fn-modal-amount-banner" id="fnModalBanner">
+            <span>Transaction Amount</span>
+            <strong id="fnModalAmount"></strong>
+            <small id="fnModalAmountCompact"></small>
+        </div>
+
+        <div class="fn-modal-grid">
+            <div class="fn-modal-stat">
+                <span>Account Category</span>
+                <strong id="fnModalCategory"></strong>
+            </div>
+            <div class="fn-modal-stat">
+                <span>Transaction Date</span>
+                <strong id="fnModalDate"></strong>
+            </div>
+            <div class="fn-modal-stat">
+                <span>Payment Mode</span>
+                <strong id="fnModalMode"></strong>
+            </div>
+            <div class="fn-modal-stat">
+                <span>Cashflow Share</span>
+                <strong id="fnModalShare"></strong>
+            </div>
+        </div>
+
+        <div class="fn-modal-notes" id="fnModalNotesBox" hidden>
+            <span>Voucher Remarks / Description</span>
+            <p id="fnModalNotes"></p>
+        </div>
+
+        <div class="fn-modal-footer">
+            <span>Voucher Ref: <strong id="fnModalRef"></strong></span>
+            <span>Ledger: <strong>CHW Forge Pvt. Ltd.</strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="/JavaScript/erp/erp_finance.js?v={% now 'U' %}"></script>
+{% endblock %}

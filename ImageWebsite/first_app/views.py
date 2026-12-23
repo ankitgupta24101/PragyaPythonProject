@@ -2934,6 +2934,273 @@ def erp_maintenance_view(request):
     }
     return render(request, 'erp/erp_maintenance.html', context)
 
+ERP_FINANCE_TYPE_META = {
+    'REVENUE': ('Revenue', 'green', '+', 1),
+    'INCOME': ('Revenue', 'green', '+', 1),
+    'CREDIT': ('Revenue', 'green', '+', 1),
+    'EXPENSE': ('Expense', 'red', '-', 2),
+    'DEBIT': ('Expense', 'red', '-', 2),
+    'PAYABLE': ('Payable', 'amber', '-', 3),
+    'RECEIVABLE': ('Receivable', 'cyan', '+', 4),
+}
+
+
+def _format_inr_compact(amount):
+    val = float(amount or 0)
+    sign = '-' if val < 0 else ''
+    abs_val = abs(val)
+    if abs_val >= 10000000:
+        return f"{sign}₹ {abs_val / 10000000:.2f} Cr"
+    if abs_val >= 100000:
+        return f"{sign}₹ {abs_val / 100000:.2f} L"
+    return f"{sign}₹ {int(round(abs_val)):,}"
+
+
+def _build_finance_module_context():
+    records = list(ERPFinancialRecord.objects.all().order_by('-id'))
+
+    revenue_total = Decimal('0')
+    expense_total = Decimal('0')
+    revenue_count = 0
+    expense_count = 0
+    parsed_items = []
+
+    for rec in records:
+        raw_type = str(
+            getattr(rec, 'record_type', None)
+            or getattr(rec, 'transaction_type', None)
+            or getattr(rec, 'entry_type', None)
+            or getattr(rec, 'type', None)
+            or 'EXPENSE'
+        ).upper()
+
+        default_label, tone, sign, _ = ERP_FINANCE_TYPE_META.get(
+            raw_type, (raw_type.replace('_', ' ').title(), 'cyan', '', 99)
+        )
+        if hasattr(rec, 'get_record_type_display'):
+            type_label = rec.get_record_type_display()
+        elif hasattr(rec, 'get_transaction_type_display'):
+            type_label = rec.get_transaction_type_display()
+        else:
+            type_label = default_label
+
+        # Normalize key so INCOME/CREDIT group cleanly with REVENUE, DEBIT with EXPENSE
+        if raw_type in ('REVENUE', 'INCOME', 'CREDIT'):
+            type_key = 'REVENUE'
+        elif raw_type in ('EXPENSE', 'DEBIT'):
+            type_key = 'EXPENSE'
+        else:
+            type_key = raw_type
+
+        amount_raw = Decimal(getattr(rec, 'amount', 0) or 0)
+        if type_key == 'REVENUE':
+            revenue_total += amount_raw
+            revenue_count += 1
+        elif type_key == 'EXPENSE':
+            expense_total += amount_raw
+            expense_count += 1
+
+        parsed_items.append((rec, type_key, type_label, tone, sign, amount_raw))
+
+    revenue_float = float(revenue_total)
+    expense_float = float(expense_total)
+    gross_volume = revenue_float + expense_float
+    max_single = max((float(x[5]) for x in parsed_items), default=0)
+
+    finance_rows = []
+    type_counts = {}
+    type_labels = {}
+    category_stats = {}
+
+    for rec, type_key, type_label, tone, sign, amount_raw in parsed_items:
+        amount_num = float(amount_raw)
+        pool_total = revenue_float if type_key == 'REVENUE' else (expense_float if type_key == 'EXPENSE' else gross_volume)
+        flow_share_pct = round((amount_num / pool_total) * 100, 1) if pool_total > 0 else 0
+        bar_pct = max(8, round((amount_num / max_single) * 100)) if max_single > 0 else 0
+
+        category = (
+            getattr(rec, 'category', None)
+            or getattr(rec, 'account_head', None)
+            or getattr(rec, 'head', None)
+            or 'General Ledger'
+        )
+        title = (
+            getattr(rec, 'title', None)
+            or getattr(rec, 'particulars', None)
+            or category
+        )
+        notes = (
+            getattr(rec, 'description', None)
+            or getattr(rec, 'notes', None)
+            or getattr(rec, 'remarks', None)
+            or ''
+        )
+        if notes == title:
+            notes = ''
+
+        voucher_code = (
+            getattr(rec, 'voucher_number', None)
+            or getattr(rec, 'reference_number', None)
+            or getattr(rec, 'invoice_number', None)
+            or f"FIN-{rec.id:04d}"
+        )
+
+        rec_date = (
+            getattr(rec, 'date', None)
+            or getattr(rec, 'transaction_date', None)
+            or getattr(rec, 'record_date', None)
+            or getattr(rec, 'created_at', None)
+        )
+        date_only = rec_date.date() if hasattr(rec_date, 'date') else rec_date
+
+        payment_mode = (
+            getattr(rec, 'payment_mode', None)
+            or getattr(rec, 'payment_method', None)
+            or ('NEFT / RTGS' if amount_num >= 200000 else 'Bank Transfer')
+        )
+        record_status = (
+            (rec.get_status_display() if hasattr(rec, 'get_status_display') else getattr(rec, 'status', None))
+            or ('Settled' if type_key == 'REVENUE' else 'Booked')
+        )
+
+        type_counts[type_key] = type_counts.get(type_key, 0) + 1
+        type_labels[type_key] = type_label
+
+        cs = category_stats.setdefault(category, {
+            'count': 0,
+            'total': Decimal('0'),
+            'rev': Decimal('0'),
+            'exp': Decimal('0'),
+            'last_date': None,
+        })
+        cs['count'] += 1
+        cs['total'] += amount_raw
+        if type_key == 'REVENUE':
+            cs['rev'] += amount_raw
+        else:
+            cs['exp'] += amount_raw
+        if date_only and (cs['last_date'] is None or date_only > cs['last_date']):
+            cs['last_date'] = date_only
+
+        finance_rows.append({
+            'voucher_code': voucher_code,
+            'title': title,
+            'category': category,
+            'type_key': type_key,
+            'type_label': type_label,
+            'type_tone': tone,
+            'amount_num': amount_num,
+            'amount_signed': f"{sign}₹ {amount_num:,.0f}",
+            'amount_compact': _format_inr_compact(amount_num),
+            'flow_share_pct': flow_share_pct,
+            'bar_pct': bar_pct,
+            'date_iso': date_only.isoformat() if date_only else '',
+            'date_display': date_only.strftime('%d %b %Y') if date_only else '—',
+            'payment_mode': payment_mode,
+            'record_status': record_status,
+            'notes': notes,
+        })
+
+    # Build Category Cards sorted by highest total value
+    category_cards = []
+    for cname, st in sorted(category_stats.items(), key=lambda x: x[1]['total'], reverse=True):
+        is_rev = st['rev'] >= st['exp']
+        cat_total_float = float(st['total'])
+        pool = revenue_float if is_rev else expense_float
+        share_pct = round((cat_total_float / pool) * 100, 1) if pool > 0 else 0
+        avg_val = cat_total_float / st['count'] if st['count'] else 0
+
+        category_cards.append({
+            'name': cname,
+            'initial': cname[:1].upper() if cname else 'F',
+            'count': st['count'],
+            'total_compact': _format_inr_compact(cat_total_float),
+            'total_exact': f"₹ {cat_total_float:,.0f}",
+            'avg_compact': _format_inr_compact(avg_val),
+            'share_pct': share_pct,
+            'type_label': 'Revenue' if is_rev else 'Expense',
+            'tone': 'green' if is_rev else 'red',
+            'last_date_display': st['last_date'].strftime('%d %b %Y') if st['last_date'] else '—',
+        })
+
+    net_profit = revenue_total - expense_total
+    profit_margin = round((float(net_profit) / revenue_float) * 100, 1) if revenue_float > 0 else 0
+
+    sorted_type_keys = sorted(
+        type_counts.keys(),
+        key=lambda k: ERP_FINANCE_TYPE_META.get(k, ('', 'cyan', '', 99))[3],
+    )
+
+    type_filters = [
+        {'key': k, 'label': type_labels[k], 'count': type_counts[k]}
+        for k in sorted_type_keys
+    ]
+
+    mix_segments = []
+    if gross_volume > 0:
+        if revenue_float > 0:
+            mix_segments.append({
+                'key': 'REVENUE',
+                'label': 'Revenue',
+                'tone': 'green',
+                'pct': round((revenue_float / gross_volume) * 100),
+            })
+        if expense_float > 0:
+            mix_segments.append({
+                'key': 'EXPENSE',
+                'label': 'Expense',
+                'tone': 'red',
+                'pct': round((expense_float / gross_volume) * 100),
+            })
+
+    return {
+        'finance_rows': finance_rows,
+        'category_cards': category_cards,
+        'category_filter_options': sorted(category_stats.keys()),
+        'type_filters': type_filters,
+        'cashflow_mix': {
+            'has_data': len(mix_segments) > 0,
+            'segments': mix_segments,
+        },
+        'finance_stats': [
+            {
+                'label': 'Total Revenue',
+                'value': _format_inr_compact(revenue_total),
+                'meta': f"{revenue_count} credit entries booked",
+                'tone': 'green',
+            },
+            {
+                'label': 'Total Expenses',
+                'value': _format_inr_compact(expense_total),
+                'meta': f"{expense_count} operating debits",
+                'tone': 'red',
+            },
+            {
+                'label': 'Net Cashflow',
+                'value': _format_inr_compact(net_profit),
+                'meta': f"{profit_margin}% operating margin",
+                'tone': 'cyan' if net_profit >= 0 else 'red',
+            },
+            {
+                'label': 'Account Heads',
+                'value': len(category_cards),
+                'meta': f"{len(finance_rows)} total vouchers logged",
+                'tone': 'purple',
+            },
+        ],
+    }
+
+
+@never_cache
+def erp_finance_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'finance',
+        'module_title': 'Finance & Accounts',
+        **_build_finance_module_context(),
+    }
+    return render(request, 'erp/erp_finance.html', context)
+
 @never_cache
 def erp_module_view(request, module_slug):
     dedicated_views = {
@@ -2943,13 +3210,13 @@ def erp_module_view(request, module_slug):
         'sales': erp_sales_view,
         'quality': erp_quality_view,
         'maintenance': erp_maintenance_view,
+        'finance': erp_finance_view,
     }
 
     if view_func := dedicated_views.get(module_slug):
         return view_func(request)
 
     fallback_modules = {
-        'finance': ('Finance & Accounts', ERPFinancialRecord),
         'hr': ('HR & Payroll', ERPEmployee),
     }
 

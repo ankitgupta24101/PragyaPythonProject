@@ -52,7 +52,7 @@
 
     <div class="erp-nav-group" data-role-group="manager">
       <p class="erp-nav-label">Business</p>
-      <a href="{% url 'erp_module_detail' 'finance' %}" class="erp-nav-item {% if active_module == 'finance' %}active{% endif %}" data-label="Finance"><span class="erp-icon" data-icon="wallet"></span><span class="nav-text">Finance</span></a>
+      <a href="{% url 'erp_finance' %}" class="erp-nav-item {% if active_module == 'finance' %}active{% endif %}" data-label="Finance"><span class="erp-icon" data-icon="wallet"></span><span class="nav-text">Finance</span></a>
       <a href="{% url 'erp_module_detail' 'hr' %}" class="erp-nav-item {% if active_module == 'hr' %}active{% endif %}" data-label="HR & Payroll"><span class="erp-icon" data-icon="users"></span><span class="nav-text">HR &amp; Payroll</span></a>
       <a href="{% url 'erp_dashboard' %}#analytics" class="erp-nav-item" data-label="Reports & Analytics"><span class="erp-icon" data-icon="bar-chart"></span><span class="nav-text">Reports &amp; Analytics</span></a>
       <a href="#" class="erp-nav-item" data-label="CRM" data-coming-soon="CRM"><span class="erp-icon" data-icon="handshake"></span><span class="nav-text">CRM</span></a>

@@ -1,0 +1,1633 @@
+/* =========================================================
+   1. MAINTENANCE HEADER CARD
+   ========================================================= */
+.mt-header-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.mt-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.mt-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.mt-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--erp-muted);
+    text-align: left;
+}
+
+/* =========================================================
+   2. 4-CARD MAINTENANCE KPI STRIP
+   ========================================================= */
+.mt-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.mt-kpi-tile {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 11px 14px 11px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mt-kpi-tile:hover {
+    border-color: rgba(0, 210, 255, 0.28);
+    transform: translateY(-1px);
+}
+
+.mt-kpi-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--erp-cyan);
+}
+
+.mt-kpi-tile.green::before {
+    background: var(--erp-green);
+}
+
+.mt-kpi-tile.amber::before {
+    background: var(--erp-amber);
+}
+
+.mt-kpi-tile.purple::before {
+    background: var(--erp-purple);
+}
+
+.mt-kpi-tile.red::before {
+    background: var(--erp-red);
+}
+
+.mt-kpi-tile span {
+    font-size: 0.7rem;
+    color: var(--erp-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+}
+
+.mt-kpi-tile strong {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.mt-kpi-tile small {
+    font-size: 0.69rem;
+    color: var(--erp-muted);
+    line-height: 1.3;
+}
+
+/* =========================================================
+   3. INTERACTIVE FLEET STATUS MIX BAR
+   ========================================================= */
+.mt-mix-box {
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.mt-mix-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+}
+
+.mt-mix-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--erp-muted);
+}
+
+.mt-mix-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+}
+
+.mt-legend-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.mt-legend-btn strong {
+    color: #ffffff;
+}
+
+.mt-legend-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.dot.green {
+    background: var(--erp-green);
+}
+
+.dot.red {
+    background: var(--erp-red);
+}
+
+.dot.muted {
+    background: var(--erp-muted);
+}
+
+.mt-mix-bar {
+    display: flex;
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    gap: 2px;
+}
+
+.mt-mix-seg {
+    width: 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.mt-mix-seg:hover {
+    opacity: 0.85;
+}
+
+.mt-mix-seg.cyan {
+    background: var(--erp-cyan);
+}
+
+.mt-mix-seg.green {
+    background: var(--erp-green);
+}
+
+.mt-mix-seg.amber {
+    background: var(--erp-amber);
+}
+
+.mt-mix-seg.purple {
+    background: var(--erp-purple);
+}
+
+.mt-mix-seg.red {
+    background: var(--erp-red);
+}
+
+.mt-mix-seg.muted {
+    background: var(--erp-muted);
+}
+
+/* =========================================================
+   4. VIEW TABS & FILTER TOOLBAR
+   ========================================================= */
+.mt-view-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 12px;
+    background: rgba(5, 9, 24, 0.9);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    align-self: flex-start;
+    max-width: 100%;
+}
+
+.mt-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mt-tab-btn .erp-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.mt-tab-btn b {
+    font-size: 0.67rem;
+    font-weight: 700;
+    min-width: 20px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #cbd5e1;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.mt-tab-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.mt-tab-btn.active {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(139, 92, 246, 0.16));
+    border-color: rgba(0, 210, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 210, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.mt-tab-btn.active .erp-icon {
+    color: var(--erp-cyan);
+}
+
+.mt-tab-btn.active b {
+    background: rgba(0, 210, 255, 0.24);
+    color: var(--erp-cyan);
+}
+
+.mt-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(6, 11, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.mt-toolbar[hidden] {
+    display: none;
+}
+
+.mt-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.mt-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    background: rgba(13, 21, 48, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mt-filter-chip:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    color: #ffffff;
+    background: rgba(0, 210, 255, 0.08);
+}
+
+.mt-filter-chip.active {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.22), rgba(139, 92, 246, 0.14));
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.22);
+}
+
+.mt-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.mt-select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 35px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 7px 32px 7px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(0, 210, 255, 0.22);
+    background-color: rgba(10, 17, 38, 0.95);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300d2ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px 14px;
+    color: #f1f5f9;
+    font-size: 0.76rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.mt-select:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    background-color: rgba(13, 22, 48, 0.98);
+}
+
+.mt-select:focus {
+    border-color: var(--erp-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.14);
+}
+
+.mt-select option {
+    background-color: #070c1b;
+    color: #f1f5f9;
+}
+
+.mt-tab-btn:focus-visible,
+.mt-filter-chip:focus-visible,
+.mt-legend-btn:focus-visible,
+.mt-reset-btn:focus-visible,
+.mt-zone-jump:focus-visible,
+.mt-modal-close:focus-visible,
+.mt-row:focus-visible {
+    outline: 2px solid var(--erp-cyan);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   5. MACHINE FLEET TABLE (DESKTOP)
+   ========================================================= */
+.mt-table-card {
+    padding: 0;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.mt-table-card[hidden],
+.mt-zones-section[hidden] {
+    display: none;
+}
+
+.mt-responsive-table .col-index,
+.mt-responsive-table .cell-index {
+    width: 44px;
+    color: var(--erp-muted);
+    font-weight: 600;
+}
+
+.mt-row {
+    cursor: pointer;
+}
+
+.mt-row.is-down td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-red);
+}
+
+.mt-row.is-maint td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-amber);
+}
+
+.cell-machine {
+    min-width: 220px;
+}
+
+.cell-zone {
+    min-width: 145px;
+}
+
+.mt-code {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--erp-cyan);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mt-name {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.mt-zone-val {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.mt-meta {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+    margin-top: 2px;
+}
+
+/* Health / Uptime Bar Cell */
+.cell-health {
+    min-width: 160px;
+}
+
+.mt-health-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.mt-health-top strong {
+    font-size: 0.84rem;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.mt-health-top small {
+    font-size: 0.68rem;
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mt-health-bar .progress-track {
+    height: 6px;
+}
+
+.progress-fill.tone-green {
+    background: linear-gradient(90deg, #00d2ff, #00e676);
+}
+
+.progress-fill.tone-cyan {
+    background: linear-gradient(90deg, #00d2ff, #38bdf8);
+}
+
+.progress-fill.tone-amber {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.progress-fill.tone-purple {
+    background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+}
+
+.progress-fill.tone-red {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+/* Service Dates & Alert Tags */
+.mt-date {
+    display: block;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.text-overdue {
+    color: #f87171;
+    font-weight: 600;
+}
+
+.text-soon {
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+.mt-alert-tag {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    margin-top: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.61rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.mt-alert-tag.tag-red {
+    background: rgba(239, 68, 68, 0.16);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.mt-alert-tag.tag-amber {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.mt-alert-tag[hidden] {
+    display: none;
+}
+
+/* Status Pill Tones */
+.erp-status-pill.tone-green {
+    background: rgba(0, 230, 118, 0.14);
+    color: var(--erp-green);
+    border-color: rgba(0, 230, 118, 0.35);
+}
+
+.erp-status-pill.tone-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--erp-amber);
+    border-color: rgba(245, 158, 11, 0.38);
+}
+
+.erp-status-pill.tone-purple {
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+    border-color: rgba(139, 92, 246, 0.42);
+}
+
+.erp-status-pill.tone-red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.erp-status-pill.tone-muted {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* Empty Filter Result State */
+.mt-no-matches {
+    text-align: center;
+    padding: 42px 20px;
+    color: var(--erp-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.mt-no-matches[hidden] {
+    display: none;
+}
+
+.mt-no-matches h4 {
+    margin: 4px 0 0;
+    color: #ffffff;
+}
+
+.mt-no-matches p {
+    margin: 0 0 6px;
+    font-size: 0.8rem;
+}
+
+.mt-reset-btn {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--erp-cyan);
+    background: rgba(0, 210, 255, 0.12);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mt-reset-btn:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   6. SHOP ZONES GRID (TAB 2)
+   ========================================================= */
+.mt-zones-section {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.mt-zone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.mt-zone-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.mt-zone-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.mt-zone-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(139, 92, 246, 0.2));
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    color: var(--erp-cyan);
+    font-weight: 800;
+    font-size: 0.88rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.mt-zone-id {
+    flex: 1;
+    min-width: 0;
+}
+
+.mt-zone-id h3 {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #ffffff;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mt-zone-id small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--erp-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mt-zone-head .erp-status-pill {
+    flex-shrink: 0;
+}
+
+.mt-zone-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 7px 10px;
+    min-width: 0;
+}
+
+.mt-zone-metrics>div {
+    min-width: 0;
+}
+
+.mt-zone-metrics>div+div {
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
+    padding-left: 8px;
+}
+
+.mt-zone-metrics span {
+    display: block;
+    font-size: 0.59rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mt-zone-metrics strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 1px;
+    line-height: 1.2;
+}
+
+.mt-zone-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.mt-zone-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.71rem;
+    color: var(--erp-muted);
+}
+
+.mt-zone-progress-row strong {
+    color: var(--erp-cyan);
+    flex-shrink: 0;
+}
+
+.mt-zone-progress .progress-track {
+    flex: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.mt-zone-progress .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.55s ease;
+}
+
+.mt-zone-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mt-zone-next {
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+}
+
+.mt-zone-next strong {
+    color: #e2e8f0;
+}
+
+.mt-zone-jump {
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mt-zone-jump:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   7. QUICK-INSPECT MACHINE MODAL
+   ========================================================= */
+.mt-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(2, 6, 20, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.mt-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.mt-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0d1530 0%, #070c1b 100%);
+    border: 1px solid var(--erp-border-strong);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 210, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.22s ease;
+}
+
+.mt-modal-backdrop.open .mt-modal {
+    transform: translateY(0) scale(1);
+}
+
+.mt-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mt-modal-head h3 {
+    margin: 3px 0 0;
+    font-size: 1.06rem;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.mt-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--erp-border);
+    background: var(--erp-surface);
+    color: var(--erp-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.mt-modal-close:hover {
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+}
+
+.mt-modal-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* 4-State Machine Operational Strip */
+.mt-state-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.mt-state-pill {
+    text-align: center;
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mt-state-pill.active-green {
+    background: rgba(0, 230, 118, 0.16);
+    border-color: rgba(0, 230, 118, 0.45);
+    color: var(--erp-green);
+}
+
+.mt-state-pill.active-cyan {
+    background: rgba(0, 210, 255, 0.16);
+    border-color: rgba(0, 210, 255, 0.45);
+    color: var(--erp-cyan);
+}
+
+.mt-state-pill.active-amber {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: var(--erp-amber);
+}
+
+.mt-state-pill.active-red {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #f87171;
+}
+
+.mt-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.mt-modal-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.mt-modal-stat span {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-muted);
+}
+
+.mt-modal-stat strong {
+    font-size: 0.94rem;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.mt-modal-health {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mt-modal-health-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.mt-modal-health-row strong {
+    color: var(--erp-cyan);
+}
+
+.mt-modal-health .progress-track {
+    flex: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.mt-modal-health .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.mt-modal-notes {
+    background: rgba(0, 210, 255, 0.05);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.mt-modal-notes[hidden] {
+    display: none;
+}
+
+.mt-modal-notes span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-cyan);
+    margin-bottom: 3px;
+}
+
+.mt-modal-notes p {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+}
+
+.mt-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.mt-modal-footer strong {
+    color: #e2e8f0;
+}
+
+/* =========================================================
+   8. RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1200px) {
+    .mt-zone-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+
+    .mt-responsive-table th,
+    .mt-responsive-table td {
+        padding: 12px;
+    }
+
+    .cell-machine {
+        min-width: 185px;
+    }
+}
+
+@media (max-width: 900px) {
+    .mt-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Streamlined Mobile Layout */
+@media (max-width: 768px) {
+
+    /* Header, KPIs & Mix Bar */
+    .mt-header-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .mt-top-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mt-title-wrap {
+        display: contents;
+    }
+
+    .mt-header-card .erp-back-btn {
+        grid-area: 1 / 1;
+        justify-self: start;
+        padding: 5px 10px;
+        font-size: 0.72rem;
+    }
+
+    .mt-header-card .erp-count-badge {
+        grid-area: 1 / 2;
+        justify-self: end;
+        padding: 4px 10px;
+        font-size: 0.7rem;
+    }
+
+    .mt-title-wrap>div {
+        grid-area: 2 / 1 / 3 / -1;
+        min-width: 0;
+    }
+
+    .mt-header-card .erp-module-heading {
+        font-size: 1rem;
+    }
+
+    .mt-sub {
+        font-size: 0.71rem;
+        margin-top: 5px;
+    }
+
+    .mt-kpi-strip {
+        gap: 7px;
+    }
+
+    .mt-kpi-tile {
+        padding: 8px 10px 8px 12px;
+        gap: 2px;
+        border-radius: 9px;
+    }
+
+    .mt-kpi-tile span {
+        font-size: 0.58rem;
+    }
+
+    .mt-kpi-tile strong {
+        font-size: 1.04rem;
+    }
+
+    .mt-kpi-tile small {
+        font-size: 0.62rem;
+    }
+
+    .mt-mix-box {
+        padding: 9px 11px;
+        gap: 6px;
+        border-radius: 10px;
+    }
+
+    .mt-mix-title {
+        font-size: 0.64rem;
+    }
+
+    .mt-mix-legend {
+        gap: 4px 10px;
+    }
+
+    .mt-legend-btn {
+        font-size: 0.68rem;
+        padding: 1px 2px;
+        gap: 5px;
+    }
+
+    .mt-mix-bar {
+        height: 7px;
+    }
+
+    /* Tabs & Toolbar */
+    .mt-view-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        padding: 4px;
+        gap: 4px;
+        border-radius: 10px;
+    }
+
+    .mt-tab-btn {
+        min-width: 0;
+        gap: 5px;
+        padding: 7px 6px;
+        font-size: 0.72rem;
+        border-radius: 7px;
+        white-space: nowrap;
+    }
+
+    .mt-tab-btn .erp-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .mt-tab-btn span:not(.erp-icon) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mt-tab-btn b {
+        min-width: 18px;
+        padding: 1px 6px;
+        font-size: 0.62rem;
+        flex-shrink: 0;
+    }
+
+    .mt-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 9px;
+        border-radius: 10px;
+    }
+
+    .mt-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 3px 2px;
+        margin: -3px -2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .mt-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mt-filter-chip {
+        flex: 0 0 auto;
+        min-height: 28px;
+        padding: 4px 11px;
+        font-size: 0.7rem;
+    }
+
+    .mt-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 6px;
+        width: 100%;
+        padding-top: 7px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mt-select {
+        width: 100%;
+        min-height: 32px;
+        padding: 5px 24px 5px 9px;
+        background-position: right 7px center;
+        background-size: 12px 12px;
+        font-size: 0.71rem;
+        border-radius: 8px;
+    }
+
+    /* Clean 3-Row Flat Mobile Machine Cards (Decoupled Flex Rows) */
+    .mt-table-card,
+    .mt-table-card:hover {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .mt-table-card .erp-table-wrap {
+        overflow: visible;
+    }
+
+    .mt-responsive-table thead,
+    .mt-responsive-table .cell-index {
+        display: none;
+    }
+
+    .mt-responsive-table,
+    .mt-responsive-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mt-responsive-table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        column-gap: 8px;
+        row-gap: 9px;
+        background: linear-gradient(180deg, rgba(13, 21, 48, 0.96), rgba(8, 13, 30, 0.99));
+        border: 1px solid rgba(0, 210, 255, 0.16);
+        border-radius: 13px;
+        padding: 12px 13px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .mt-responsive-table tbody tr.is-down {
+        border-color: rgba(239, 68, 68, 0.45);
+        box-shadow: inset 3px 0 0 var(--erp-red), 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .mt-responsive-table tbody tr.is-maint {
+        border-color: rgba(245, 158, 11, 0.42);
+        box-shadow: inset 3px 0 0 var(--erp-amber), 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .mt-row.is-down td:first-child,
+    .mt-row.is-maint td:first-child {
+        box-shadow: none;
+    }
+
+    .mt-responsive-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .mt-responsive-table td {
+        padding: 0;
+        border: none;
+        min-width: 0;
+    }
+
+    /* Row 1: Machine Name (left) + Status Pill (top-right, independent width) */
+    .mt-responsive-table .cell-machine {
+        order: 1;
+        flex: 1 1 0%;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .mt-code {
+        font-size: 0.8rem;
+    }
+
+    .mt-name {
+        font-size: 0.89rem;
+        line-height: 1.25;
+        margin-top: 5px;
+    }
+
+    .mt-meta {
+        font-size: 0.67rem;
+        margin-top: 1px;
+    }
+
+    .mt-responsive-table .cell-status {
+        order: 2;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    .mt-responsive-table .erp-status-pill {
+        font-size: 0.65rem;
+        padding: 4px 9px;
+    }
+
+    /* Row 2: Full-Width Clean Health Track */
+    .mt-responsive-table .cell-health {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 0 9px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mt-health-top {
+        margin-bottom: 1px;
+    }
+
+    .mt-health-top strong {
+        font-size: 0.8rem;
+    }
+
+    .mt-health-top small {
+        font-size: 0.68rem;
+    }
+
+    .mt-health-bar .progress-track {
+        height: 5px;
+    }
+
+    /* Row 3: Locked 3-Column Metadata Strip (Zone | Last Service | Next Service) */
+    .mt-responsive-table .cell-zone,
+    .mt-responsive-table .cell-last,
+    .mt-responsive-table .cell-next {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 2px;
+    }
+
+    .mt-responsive-table .cell-zone {
+        order: 4;
+        flex: 1.15 1 0%;
+    }
+
+    .mt-responsive-table .cell-last {
+        order: 5;
+        flex: 0.95 1 0%;
+    }
+
+    .mt-responsive-table .cell-next {
+        order: 6;
+        flex: 0.9 1 0%;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .mt-responsive-table .cell-next .mt-alert-tag {
+        align-self: flex-end;
+    }
+
+    .mt-responsive-table .cell-zone .mt-meta {
+        display: none;
+    }
+
+    .mt-zone-val {
+        max-width: 100%;
+        font-size: 0.76rem;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mt-date {
+        font-size: 0.74rem;
+        line-height: 1.25;
+    }
+
+    .mt-alert-tag {
+        margin-top: 2px;
+        padding: 1px 6px;
+        font-size: 0.56rem;
+    }
+
+    .mt-responsive-table .cell-health::before,
+    .mt-responsive-table .cell-zone::before,
+    .mt-responsive-table .cell-last::before,
+    .mt-responsive-table .cell-next::before {
+        content: attr(data-label);
+        font-size: 0.56rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--erp-muted);
+    }
+
+    /* Compact Shop Zone Cards */
+    .mt-zone-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .mt-zone-card {
+        padding: 10px 11px;
+        gap: 8px;
+        border-radius: 12px;
+    }
+
+    .mt-zone-head {
+        gap: 8px;
+    }
+
+    .mt-zone-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+    }
+
+    .mt-zone-id h3 {
+        font-size: 0.84rem;
+    }
+
+    .mt-zone-id small {
+        font-size: 0.65rem;
+        margin-top: 1px;
+    }
+
+    .mt-zone-head .erp-status-pill {
+        font-size: 0.62rem;
+        padding: 3px 8px;
+    }
+
+    .mt-zone-metrics {
+        padding: 6px 8px;
+        gap: 6px;
+        border-radius: 7px;
+    }
+
+    .mt-zone-metrics>div+div {
+        padding-left: 7px;
+    }
+
+    .mt-zone-metrics span {
+        font-size: 0.55rem;
+    }
+
+    .mt-zone-metrics strong {
+        font-size: 0.8rem;
+    }
+
+    .mt-zone-progress {
+        gap: 4px;
+    }
+
+    .mt-zone-progress-row {
+        font-size: 0.68rem;
+    }
+
+    .mt-zone-progress .progress-track {
+        height: 5px;
+    }
+
+    .mt-zone-foot {
+        padding-top: 7px;
+    }
+
+    .mt-zone-next {
+        font-size: 0.69rem;
+    }
+
+    .mt-zone-jump {
+        font-size: 0.67rem;
+        padding: 4px 10px;
+    }
+
+    /* Bottom-Sheet Modal */
+    .mt-modal-backdrop {
+        align-items: flex-end;
+        padding: 8px;
+    }
+
+    .mt-modal {
+        border-radius: 14px 14px 10px 10px;
+        padding: 15px;
+        gap: 11px;
+    }
+
+    .mt-state-pill {
+        font-size: 0.62rem;
+        padding: 5px 3px;
+    }
+}
+
+/* Narrow Phone Safety Net (<= 340px) */
+@media (max-width: 340px) {
+
+    .mt-controls,
+    .mt-modal-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .mt-state-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mt-responsive-table .cell-zone {
+        flex: 1 1 45%;
+    }
+
+    .mt-responsive-table .cell-last {
+        flex: 1 1 45%;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .mt-responsive-table .cell-next {
+        flex: 0 0 100%;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+}

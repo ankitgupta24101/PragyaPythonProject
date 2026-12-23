@@ -1,0 +1,356 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Monitor industrial machine status, uptime health, preventive service schedules, and shop-floor maintenance in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP Maintenance, Machine Management, Preventive Maintenance, Equipment Uptime, Shop Floor ERP{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track live machine status, fleet availability, and preventive maintenance schedules in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="/CSS/erp/erp_maintenance.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- Maintenance Header Card -->
+<section class="erp-card mt-header-card">
+    <div class="mt-top-row">
+        <div class="mt-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="mt-sub">Live equipment status, fleet availability &amp; preventive service tracking</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ machine_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card Maintenance KPI Strip -->
+    <div class="mt-kpi-strip">
+        {% for stat in maintenance_stats %}
+        <div class="mt-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Fleet Status Mix Bar -->
+    {% if status_mix.has_data %}
+    <div class="mt-mix-box">
+        <div class="mt-mix-head">
+            <span class="mt-mix-title">Fleet Status Mix</span>
+            <div class="mt-mix-legend">
+                {% for seg in status_mix.segments %}
+                <button type="button" class="mt-legend-btn" data-jump-status="{{ seg.key }}">
+                    <i class="dot {{ seg.tone }}"></i> {{ seg.label }} <strong>{{ seg.pct }}%</strong>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="mt-mix-bar" role="img" aria-label="Machine fleet status breakdown">
+            {% for seg in status_mix.segments %}
+            <button type="button"
+                    class="mt-mix-seg {{ seg.tone }}"
+                    data-width="{{ seg.pct }}"
+                    data-jump-status="{{ seg.key }}"
+                    title="Filter {{ seg.label }} ({{ seg.pct }}%)"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- View Tabs (Machine Fleet vs Shop Zones) -->
+    <div class="mt-view-tabs" role="tablist" aria-label="Maintenance views">
+        <button type="button" class="mt-tab-btn active" role="tab" aria-selected="true" data-tab="machines">
+            <span class="erp-icon" data-icon="wrench"></span>
+            <span>Machine Fleet</span>
+            <b>{{ machine_rows|length }}</b>
+        </button>
+        <button type="button" class="mt-tab-btn" role="tab" aria-selected="false" data-tab="zones">
+            <span class="erp-icon" data-icon="home"></span>
+            <span>Shop Zones</span>
+            <b>{{ zone_cards|length }}</b>
+        </button>
+    </div>
+
+    <!-- Fleet Filter & Sort Toolbar -->
+    <div class="mt-toolbar" id="mtOrdersToolbar">
+        <div class="mt-filter-bar" id="erpStatusFilters">
+            <button type="button" class="mt-filter-chip active" data-filter="ALL">All ({{ machine_rows|length }})</button>
+            {% for st in status_filters %}
+            <button type="button" class="mt-filter-chip" data-filter="{{ st.key }}">
+                {{ st.label }} ({{ st.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="mt-controls">
+            {% if zone_filter_options %}
+            <select class="erp-select mt-select" id="mtZoneFilter" aria-label="Filter by shop zone">
+                <option value="ALL" selected>All Zones</option>
+                {% for zname in zone_filter_options %}
+                <option value="{{ zname }}">{{ zname }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="erp-select mt-select" id="mtSortSelect" aria-label="Sort machines">
+                <option value="default" selected>Sort: Default</option>
+                <option value="priority_asc">Status: Alerts First</option>
+                <option value="health_asc">Health: Low-High</option>
+                <option value="health_desc">Health: High-Low</option>
+                <option value="next_asc">Service: Soonest</option>
+                <option value="name_asc">Name: A-Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- TAB 1: Machine Fleet Table (Desktop) / Compact 3-Row Cards (Mobile) -->
+<section class="erp-card mt-table-card" id="mtMachinesSection">
+    {% if machine_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table mt-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>Machine / Code</th>
+                    <th>Shop Zone</th>
+                    <th>Uptime / Health</th>
+                    <th>Last Service</th>
+                    <th>Next Service</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in machine_rows %}
+                <tr class="mt-row {% if row.is_down %}is-down{% elif row.is_maint or row.due_state == 'overdue' %}is-maint{% endif %}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-code="{{ row.code }}"
+                    data-name="{{ row.name }}"
+                    data-zone="{{ row.zone_name }}"
+                    data-status="{{ row.status_key }}"
+                    data-status-label="{{ row.status_label }}"
+                    data-status-tone="{{ row.status_tone }}"
+                    data-priority="{{ row.priority }}"
+                    data-health="{{ row.health_pct }}"
+                    data-health-display="{{ row.health_display }}"
+                    data-hours="{{ row.hours_display }}"
+                    data-technician="{{ row.technician }}"
+                    data-last-display="{{ row.last_service_display }}"
+                    data-next-iso="{{ row.next_service_iso }}"
+                    data-next-display="{{ row.next_service_display }}"
+                    data-due-state="{{ row.due_state }}"
+                    data-notes="{{ row.notes }}"
+                    data-updated="{{ row.updated_display }}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-machine" data-label="Machine">
+                        <span class="mt-code">{{ row.code }}</span>
+                        <strong class="mt-name">{{ row.name }}</strong>
+                        {% if row.technician %}
+                        <small class="mt-meta">Lead: {{ row.technician }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-zone" data-label="Shop Zone">
+                        <strong class="mt-zone-val">{{ row.zone_name }}</strong>
+                        {% if row.hours_display %}
+                        <small class="mt-meta">{{ row.hours_display }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-health" data-label="Uptime / Health">
+                        <div class="mt-health-top">
+                            <strong>{{ row.health_display }}</strong>
+                            <small>{% if row.hours_display %}{{ row.hours_display }}{% else %}{{ row.zone_name }}{% endif %}</small>
+                        </div>
+                        <div class="mt-health-bar">
+                            <div class="progress-track">
+                                <div class="progress-fill tone-{{ row.status_tone }}" data-progress="{{ row.health_pct }}"></div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="cell-last" data-label="Last Service">
+                        <span class="mt-date">{{ row.last_service_display }}</span>
+                    </td>
+
+                    <td class="cell-next" data-label="Next Service">
+                        <span class="mt-date {% if row.due_state == 'overdue' %}text-overdue{% elif row.due_state == 'soon' %}text-soon{% endif %}">
+                            {{ row.next_service_display }}
+                        </span>
+                        {% if row.due_state == 'overdue' %}
+                        <span class="mt-alert-tag tag-red">Overdue</span>
+                        {% elif row.due_state == 'soon' %}
+                        <span class="mt-alert-tag tag-amber">Due Soon</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="cell-status" data-label="Status">
+                        <span class="erp-status-pill tone-{{ row.status_tone }}">{{ row.status_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="mt-no-matches" id="mtNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching machines</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="mt-reset-btn" id="mtResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="wrench"></span>
+        <h4>No Machines Found</h4>
+        <p>Add shop-floor machines from the Django Admin panel under <strong>ERP Management</strong> to monitor live uptime here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- TAB 2: Shop Floor Zones Grid -->
+<section class="mt-zones-section" id="mtZonesSection" hidden>
+    {% if zone_cards %}
+    <div class="mt-zone-grid" id="mtZoneGrid">
+        {% for z in zone_cards %}
+        <article class="erp-card mt-zone-card" data-zone-name="{{ z.name|lower }}">
+            <div class="mt-zone-head">
+                <div class="mt-zone-avatar">{{ z.initial }}</div>
+                <div class="mt-zone-id">
+                    <h3>{{ z.name }}</h3>
+                    <small>{{ z.sub_label }}</small>
+                </div>
+                <span class="erp-status-pill tone-{{ z.status_tone }}">{{ z.status_label }}</span>
+            </div>
+
+            <div class="mt-zone-metrics">
+                <div>
+                    <span>Machines</span>
+                    <strong>{{ z.total_count }}</strong>
+                </div>
+                <div>
+                    <span>Running</span>
+                    <strong>{{ z.running_count }}</strong>
+                </div>
+                <div>
+                    <span>Alerts</span>
+                    <strong>{{ z.alert_count }}</strong>
+                </div>
+            </div>
+
+            <div class="mt-zone-progress">
+                <div class="mt-zone-progress-row">
+                    <span>Zone Health</span>
+                    <strong>{{ z.avg_health }}%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill tone-{{ z.status_tone }}" data-progress="{{ z.avg_health }}"></div>
+                </div>
+            </div>
+
+            <div class="mt-zone-foot">
+                <span class="mt-zone-next">Next Service: <strong>{{ z.next_service_display }}</strong></span>
+                <button type="button" class="mt-zone-jump" data-filter-zone="{{ z.name }}">
+                    View Machines &rarr;
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="erp-card mt-no-matches" id="mtZoneNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="home"></span>
+        <h4>No matching shop zones</h4>
+        <p>Try a different zone name in the search bar.</p>
+    </div>
+    {% else %}
+    <div class="erp-card erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="home"></span>
+        <h4>No Shop Zones Yet</h4>
+        <p>Zone availability cards populate automatically as machines are registered.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect Machine Detail Modal -->
+<div class="mt-modal-backdrop" id="mtDetailModal" aria-hidden="true">
+    <div class="mt-modal" role="dialog" aria-modal="true" aria-labelledby="mtModalTitle">
+        <div class="mt-modal-head">
+            <div>
+                <span class="mt-code" id="mtModalCode"></span>
+                <h3 id="mtModalTitle"></h3>
+            </div>
+            <button type="button" class="mt-modal-close" id="mtModalClose" aria-label="Close machine details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="mt-modal-status-row">
+            <span class="erp-status-pill" id="mtModalStatus"></span>
+            <span class="mt-alert-tag tag-red" id="mtModalDueTag" hidden></span>
+        </div>
+
+        <!-- 4-State Machine Status Indicator -->
+        <div class="mt-state-strip" id="mtModalStates">
+            <span class="mt-state-pill" data-state="RUNNING">Running</span>
+            <span class="mt-state-pill" data-state="IDLE">Idle</span>
+            <span class="mt-state-pill" data-state="MAINTENANCE">Maintenance</span>
+            <span class="mt-state-pill" data-state="DOWN">Down</span>
+        </div>
+
+        <div class="mt-modal-grid">
+            <div class="mt-modal-stat">
+                <span>Shop Zone</span>
+                <strong id="mtModalZone"></strong>
+            </div>
+            <div class="mt-modal-stat">
+                <span>Technician / Lead</span>
+                <strong id="mtModalTech"></strong>
+            </div>
+            <div class="mt-modal-stat">
+                <span>Last Service</span>
+                <strong id="mtModalLast"></strong>
+            </div>
+            <div class="mt-modal-stat">
+                <span>Next Service Due</span>
+                <strong id="mtModalNext"></strong>
+            </div>
+        </div>
+
+        <div class="mt-modal-health">
+            <div class="mt-modal-health-row">
+                <span>Equipment Health / Uptime</span>
+                <strong id="mtModalHealthPct"></strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="mtModalHealthBar"></div>
+            </div>
+        </div>
+
+        <div class="mt-modal-notes" id="mtModalNotesBox" hidden>
+            <span>Maintenance Log / Remarks</span>
+            <p id="mtModalNotes"></p>
+        </div>
+
+        <div class="mt-modal-footer">
+            <span>Runtime: <strong id="mtModalHours"></strong></span>
+            <span>Updated: <strong id="mtModalUpdated"></strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="/JavaScript/erp/erp_maintenance.js?v={% now 'U' %}"></script>
+{% endblock %}

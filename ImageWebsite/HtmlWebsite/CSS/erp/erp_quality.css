@@ -1094,14 +1094,15 @@
     }
 }
 
-/* Mobile Card Layout */
+/* Streamlined Mobile Layout */
 @media (max-width: 768px) {
+
+    /* Header, KPIs & Mix Bar */
     .qc-header-card {
         padding: 12px;
         gap: 10px;
     }
 
-    /* Row 1: Dashboard (left) + Record Badge (right) | Row 2: Full-width title */
     .qc-top-row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -1114,63 +1115,62 @@
     }
 
     .qc-header-card .erp-back-btn {
-        grid-column: 1;
-        grid-row: 1;
+        grid-area: 1 / 1;
         justify-self: start;
-        padding: 6px 10px;
-        font-size: 0.73rem;
+        padding: 5px 10px;
+        font-size: 0.72rem;
     }
 
     .qc-header-card .erp-count-badge {
-        grid-column: 2;
-        grid-row: 1;
+        grid-area: 1 / 2;
         justify-self: end;
         padding: 4px 10px;
-        font-size: 0.71rem;
+        font-size: 0.7rem;
     }
 
     .qc-title-wrap>div {
-        grid-column: 1 / -1;
-        grid-row: 2;
+        grid-area: 2 / 1 / 3 / -1;
         min-width: 0;
     }
 
     .qc-header-card .erp-module-heading {
-        font-size: 1.15rem;
+        font-size: 1.12rem;
     }
 
     .qc-sub {
-        font-size: 0.72rem;
+        font-size: 0.71rem;
     }
 
     .qc-kpi-strip {
-        gap: 8px;
+        gap: 7px;
     }
 
     .qc-kpi-tile {
         padding: 8px 10px 8px 12px;
+        gap: 2px;
         border-radius: 9px;
     }
 
     .qc-kpi-tile span {
-        font-size: 0.59rem;
+        font-size: 0.58rem;
     }
 
     .qc-kpi-tile strong {
-        font-size: 1.05rem;
+        font-size: 1.04rem;
     }
 
     .qc-kpi-tile small {
-        font-size: 0.64rem;
+        font-size: 0.62rem;
     }
 
     .qc-mix-box {
         padding: 9px 11px;
-        gap: 7px;
+        gap: 6px;
+        border-radius: 10px;
     }
 
     .qc-mix-title {
-        font-size: 0.66rem;
+        font-size: 0.64rem;
     }
 
     .qc-mix-legend {
@@ -1178,27 +1178,37 @@
     }
 
     .qc-legend-btn {
-        font-size: 0.69rem;
+        font-size: 0.68rem;
         padding: 1px 2px;
         gap: 5px;
     }
 
-    /* Full-Width Segmented Tabs */
+    .qc-mix-bar {
+        height: 7px;
+    }
+
+    /* Tabs & Toolbar */
     .qc-view-tabs {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         width: 100%;
-        min-width: 0;
         padding: 4px;
         gap: 4px;
+        border-radius: 10px;
     }
 
     .qc-tab-btn {
         min-width: 0;
-        gap: 6px;
-        padding: 8px 6px;
-        font-size: 0.73rem;
+        gap: 5px;
+        padding: 7px 6px;
+        font-size: 0.72rem;
+        border-radius: 7px;
         white-space: nowrap;
+    }
+
+    .qc-tab-btn .erp-icon {
+        width: 14px;
+        height: 14px;
     }
 
     .qc-tab-btn span:not(.erp-icon) {
@@ -1209,28 +1219,24 @@
     .qc-tab-btn b {
         min-width: 18px;
         padding: 1px 6px;
-        font-size: 0.63rem;
+        font-size: 0.62rem;
         flex-shrink: 0;
     }
 
-    /* Inset Toolbar: Single-Row Swipeable Filter Strip + Side-by-Side Selects */
     .qc-toolbar {
         flex-direction: column;
         align-items: stretch;
-        gap: 9px;
-        padding: 10px;
-        border-radius: 11px;
+        gap: 8px;
+        padding: 9px;
+        border-radius: 10px;
     }
 
     .qc-filter-bar {
-        display: flex;
         flex-wrap: nowrap;
         overflow-x: auto;
         gap: 6px;
-        width: 100%;
-        min-width: 0;
-        padding: 4px 2px;
-        margin: -4px -2px;
+        padding: 3px 2px;
+        margin: -3px -2px;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
     }
@@ -1241,31 +1247,31 @@
 
     .qc-filter-chip {
         flex: 0 0 auto;
-        min-height: 30px;
-        padding: 5px 12px;
-        font-size: 0.71rem;
+        min-height: 28px;
+        padding: 4px 11px;
+        font-size: 0.7rem;
     }
 
     .qc-controls {
         display: grid;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-        gap: 7px;
+        gap: 6px;
         width: 100%;
-        min-width: 0;
-        padding-top: 8px;
+        padding-top: 7px;
         border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .qc-select {
         width: 100%;
-        min-height: 34px;
-        padding: 6px 26px 6px 10px;
-        background-position: right 8px center;
-        background-size: 13px 13px;
-        font-size: 0.73rem;
+        min-height: 32px;
+        padding: 5px 24px 5px 9px;
+        background-position: right 7px center;
+        background-size: 12px 12px;
+        font-size: 0.71rem;
+        border-radius: 8px;
     }
 
-    /* Floating Mobile QC Inspection Cards */
+    /* Clean 3-Row Flat Mobile Inspection Cards (No Nested Boxes) */
     .qc-table-card,
     .qc-table-card:hover {
         background: transparent;
@@ -1278,7 +1284,8 @@
         overflow: visible;
     }
 
-    .qc-responsive-table thead {
+    .qc-responsive-table thead,
+    .qc-responsive-table .cell-index {
         display: none;
     }
 
@@ -1291,17 +1298,20 @@
 
     .qc-responsive-table tbody tr {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) auto;
+        column-gap: 10px;
+        row-gap: 9px;
         background: linear-gradient(180deg, rgba(13, 21, 48, 0.96), rgba(8, 13, 30, 0.99));
         border: 1px solid rgba(0, 210, 255, 0.16);
         border-radius: 13px;
-        padding: 12px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+        padding: 12px 13px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
     }
 
     .qc-responsive-table tbody tr.is-failed {
-        border-color: rgba(239, 68, 68, 0.45);
+        border-color: rgba(239, 68, 68, 0.42);
+        box-shadow: inset 3px 0 0 var(--erp-red), 0 6px 18px rgba(0, 0, 0, 0.3);
     }
 
     .qc-row.is-failed td:first-child {
@@ -1318,54 +1328,122 @@
         min-width: 0;
     }
 
-    .qc-responsive-table .cell-index {
-        display: none;
+    /* Row 1: Batch Title (left) + Status Pill (top-right) */
+    .qc-responsive-table .cell-batch {
+        grid-column: 1 / 3;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
     }
 
-    .qc-responsive-table .cell-batch {
-        grid-column: 1 / -1;
-        min-width: 0;
-        padding-bottom: 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    .qc-code {
+        font-size: 0.67rem;
     }
 
     .qc-product {
-        font-size: 0.92rem;
-        line-height: 1.3;
+        font-size: 0.9rem;
+        line-height: 1.25;
     }
 
+    .qc-meta {
+        font-size: 0.68rem;
+        margin-top: 1px;
+    }
+
+    .qc-responsive-table .cell-status {
+        grid-column: 3;
+        grid-row: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+        align-self: start;
+    }
+
+    .qc-responsive-table .erp-status-pill {
+        font-size: 0.66rem;
+        padding: 4px 10px;
+    }
+
+    /* Row 2: Full-Width Clean Yield Track (Hairline Dividers Only) */
     .qc-responsive-table .cell-yield {
         grid-column: 1 / -1;
-        min-width: 0;
+        grid-row: 2;
         display: flex;
         flex-direction: column;
         gap: 4px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 8px;
-        padding: 7px 10px;
+        padding: 8px 0 9px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .qc-yield-top {
-        margin-bottom: 2px;
+        margin-bottom: 1px;
     }
 
+    .qc-yield-top strong {
+        font-size: 0.8rem;
+    }
+
+    .qc-yield-top small {
+        font-size: 0.68rem;
+    }
+
+    .qc-yield-bar .progress-track {
+        height: 5px;
+    }
+
+    /* Row 3: Aligned 3-Column Metadata Strip (Inspector | Defects | Date) */
     .qc-responsive-table .cell-inspector,
-    .qc-responsive-table .cell-defects {
+    .qc-responsive-table .cell-defects,
+    .qc-responsive-table .cell-date {
+        grid-row: 3;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
+        justify-content: flex-start;
+        align-self: start;
         gap: 2px;
-        min-width: 0;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 8px;
-        padding: 7px 9px;
+    }
+
+    .qc-responsive-table .cell-inspector {
+        grid-column: 1;
+    }
+
+    .qc-responsive-table .cell-defects {
+        grid-column: 2;
+    }
+
+    .qc-responsive-table .cell-date {
+        grid-column: 3;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .qc-inspector-name,
+    .qc-cell-sub-truncate,
+    .qc-responsive-table .cell-inspector .qc-meta {
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .qc-inspector-name,
     .qc-defect-val {
-        font-size: 0.8rem;
+        font-size: 0.77rem;
+        line-height: 1.25;
+    }
+
+    .qc-date {
+        font-size: 0.75rem;
+        line-height: 1.25;
+    }
+
+    .qc-alert-tag {
+        margin-top: 2px;
+        padding: 1px 6px;
+        font-size: 0.56rem;
     }
 
     .qc-responsive-table .cell-yield::before,
@@ -1373,49 +1451,14 @@
     .qc-responsive-table .cell-defects::before,
     .qc-responsive-table .cell-date::before {
         content: attr(data-label);
-        font-size: 0.58rem;
+        font-size: 0.56rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.55px;
+        letter-spacing: 0.5px;
         color: var(--erp-muted);
     }
 
-    /* Seamless Footer Row: Inspected Date (left) + Result Pill (right) */
-    .qc-responsive-table .cell-date {
-        order: 1;
-        grid-column: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 2px;
-        align-self: stretch;
-        padding-top: 9px;
-        border-top: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .qc-responsive-table .cell-status {
-        order: 2;
-        grid-column: 2;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        align-self: stretch;
-        padding-top: 9px;
-        margin-left: -8px;
-        padding-left: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .qc-date {
-        font-size: 0.76rem;
-    }
-
-    .qc-responsive-table .erp-status-pill {
-        font-size: 0.68rem;
-        padding: 4px 10px;
-    }
-
-    /* Inspector Cards: Strictly Single-Column Within Viewport */
+    /* Compact Inspector Cards & Bottom-Sheet Modal */
     .qc-inspector-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 10px;
@@ -1423,13 +1466,13 @@
 
     .qc-inspector-card {
         padding: 12px;
-        gap: 11px;
+        gap: 10px;
     }
 
     .qc-insp-avatar {
         width: 34px;
         height: 34px;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
     }
 
     .qc-insp-id h3 {
@@ -1441,8 +1484,8 @@
     }
 
     .qc-insp-head .erp-status-pill {
-        font-size: 0.66rem;
-        padding: 3px 8px;
+        font-size: 0.64rem;
+        padding: 3px 9px;
     }
 
     .qc-insp-metrics {
@@ -1455,11 +1498,11 @@
     }
 
     .qc-insp-foot {
-        padding-top: 9px;
+        padding-top: 8px;
     }
 
     .qc-insp-defects {
-        font-size: 0.72rem;
+        font-size: 0.71rem;
     }
 
     .qc-insp-jump {
@@ -1467,35 +1510,65 @@
         padding: 5px 10px;
     }
 
-    /* Bottom-Sheet Modal on Phone */
     .qc-modal-backdrop {
         align-items: flex-end;
-        padding: 10px;
+        padding: 8px;
     }
 
     .qc-modal {
-        border-radius: 16px 16px 12px 12px;
-        padding: 16px;
+        border-radius: 14px 14px 10px 10px;
+        padding: 15px;
+        gap: 11px;
     }
 }
 
+/* Narrow Phone Safety Net (<= 340px) */
 @media (max-width: 340px) {
-    .qc-controls {
+
+    .qc-controls,
+    .qc-modal-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 6px;
     }
 
-    .qc-responsive-table .cell-date,
-    .qc-responsive-table .cell-status {
-        grid-column: 1 / -1;
-        justify-content: flex-start;
-        margin-left: 0;
-        padding-left: 0;
-        border-top: none;
-        padding-top: 4px;
+    .qc-responsive-table tbody tr {
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .qc-modal-grid {
-        grid-template-columns: minmax(0, 1fr);
+    .qc-responsive-table .cell-batch {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .qc-responsive-table .cell-status {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .qc-responsive-table .cell-yield {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .qc-responsive-table .cell-inspector {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .qc-responsive-table .cell-defects {
+        grid-column: 2;
+        grid-row: 3;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .qc-responsive-table .cell-date {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 }

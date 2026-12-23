@@ -2611,6 +2611,329 @@ def erp_quality_view(request):
     }
     return render(request, 'erp/erp_quality.html', context)
 
+ERP_MACHINE_STATUS_META = {
+    'RUNNING': ('Running', 'green', 4, 1),
+    'OPERATIONAL': ('Running', 'green', 4, 1),
+    'IDLE': ('Idle', 'cyan', 3, 2),
+    'STANDBY': ('Idle', 'cyan', 3, 2),
+    'MAINTENANCE': ('Maintenance', 'amber', 2, 3),
+    'UNDER_MAINTENANCE': ('Maintenance', 'amber', 2, 3),
+    'DOWN': ('Down', 'red', 1, 4),
+    'BREAKDOWN': ('Down', 'red', 1, 4),
+    'OFFLINE': ('Down', 'red', 1, 4),
+}
+
+ERP_MACHINE_ZONE_PREFIXES = {
+    'FP': 'Forging Press Bay',
+    'IF': 'Induction Heating',
+    'HT': 'Heat Treatment',
+    'CNC': 'CNC Machining',
+    'SH': 'Surface Finishing',
+    'SB': 'Surface Finishing',
+    'DH': 'Forging Hammer Bay',
+    'HM': 'Forging Hammer Bay',
+}
+
+
+def _infer_machine_zone(machine, code, name):
+    explicit = (
+        getattr(machine, 'department', None)
+        or getattr(machine, 'location', None)
+        or getattr(machine, 'bay', None)
+        or getattr(machine, 'zone', None)
+        or getattr(machine, 'section', None)
+        or getattr(machine, 'machine_type', None)
+    )
+    if explicit:
+        return str(explicit).strip()
+
+    parts = str(code).upper().split('-')
+    if len(parts) >= 2 and parts[1] in ERP_MACHINE_ZONE_PREFIXES:
+        return ERP_MACHINE_ZONE_PREFIXES[parts[1]]
+
+    lower_name = str(name).lower()
+    if 'forging' in lower_name or 'press' in lower_name or 'hammer' in lower_name:
+        return 'Forging Bay'
+    if 'induction' in lower_name or 'heater' in lower_name or 'furnace' in lower_name or 'heat' in lower_name:
+        return 'Heat Treatment'
+    if 'cnc' in lower_name or 'lathe' in lower_name or 'machining' in lower_name:
+        return 'CNC Machining'
+    if 'blast' in lower_name or 'polish' in lower_name or 'grind' in lower_name:
+        return 'Surface Finishing'
+    return 'Production Floor'
+
+
+def _build_maintenance_module_context():
+    today = timezone.localdate()
+    machines = list(ERPMachine.objects.all().order_by('id'))
+
+    machine_rows = []
+    status_counts = {}
+    status_labels = {}
+    zone_stats = {}
+
+    running_count = 0
+    idle_count = 0
+    maint_count = 0
+    down_count = 0
+    due_alert_count = 0
+    health_sum = 0
+
+    for m in machines:
+        code = (
+            getattr(m, 'machine_code', None)
+            or getattr(m, 'code', None)
+            or getattr(m, 'asset_code', None)
+            or f"MCH-{m.id:02d}"
+        )
+        name = getattr(m, 'name', None) or getattr(m, 'machine_name', None) or str(m)
+        zone_name = _infer_machine_zone(m, code, name)
+
+        raw_status = str(getattr(m, 'status', 'RUNNING') or 'RUNNING').upper()
+        default_label, tone, priority, _ = ERP_MACHINE_STATUS_META.get(
+            raw_status, (raw_status.replace('_', ' ').title(), 'cyan', 3, 99)
+        )
+        status_label = m.get_status_display() if hasattr(m, 'get_status_display') else default_label
+
+        # Normalize status key for the 4-state indicator & filters
+        if raw_status in ('RUNNING', 'OPERATIONAL'):
+            status_key = 'RUNNING'
+            running_count += 1
+        elif raw_status in ('IDLE', 'STANDBY'):
+            status_key = 'IDLE'
+            idle_count += 1
+        elif raw_status in ('MAINTENANCE', 'UNDER_MAINTENANCE'):
+            status_key = 'MAINTENANCE'
+            maint_count += 1
+        elif raw_status in ('DOWN', 'BREAKDOWN', 'OFFLINE'):
+            status_key = 'DOWN'
+            down_count += 1
+        else:
+            status_key = raw_status
+
+        explicit_health = (
+            getattr(m, 'efficiency', None)
+            or getattr(m, 'uptime_percentage', None)
+            or getattr(m, 'uptime', None)
+            or getattr(m, 'health_score', None)
+        )
+        if explicit_health is not None:
+            health_pct = max(0, min(100, round(float(explicit_health))))
+            health_display = f"{health_pct}%"
+        else:
+            fallback_health = {
+                'RUNNING': (94, 'Optimal'),
+                'IDLE': (80, 'Standby'),
+                'MAINTENANCE': (45, 'Servicing'),
+                'DOWN': (15, 'Critical'),
+            }
+            health_pct, health_display = fallback_health.get(status_key, (75, status_label))
+
+        health_sum += health_pct
+
+        hours = (
+            getattr(m, 'operating_hours', None)
+            or getattr(m, 'runtime_hours', None)
+            or getattr(m, 'running_hours', None)
+        )
+        if hours is not None:
+            hours_str = f"{float(hours):,.1f}".rstrip('0').rstrip('.')
+            hours_display = f"{hours_str} hrs"
+        else:
+            hours_display = ''
+
+        last_svc = (
+            getattr(m, 'last_maintenance_date', None)
+            or getattr(m, 'last_service_date', None)
+            or getattr(m, 'last_serviced', None)
+        )
+        next_svc = (
+            getattr(m, 'next_maintenance_date', None)
+            or getattr(m, 'next_service_date', None)
+            or getattr(m, 'scheduled_maintenance', None)
+        )
+        last_date = last_svc.date() if hasattr(last_svc, 'date') else last_svc
+        next_date = next_svc.date() if hasattr(next_svc, 'date') else next_svc
+
+        due_state = 'ok'
+        if next_date:
+            days_left = (next_date - today).days
+            if days_left < 0:
+                due_state = 'overdue'
+                due_alert_count += 1
+            elif days_left <= 7:
+                due_state = 'soon'
+                due_alert_count += 1
+
+        tech_obj = (
+            getattr(m, 'technician', None)
+            or getattr(m, 'assigned_technician', None)
+            or getattr(m, 'operator', None)
+            or getattr(m, 'assigned_to', None)
+        )
+        if tech_obj is not None and not isinstance(tech_obj, str):
+            technician = (
+                (tech_obj.get_full_name().strip() if hasattr(tech_obj, 'get_full_name') else '')
+                or getattr(tech_obj, 'name', None)
+                or str(tech_obj)
+            )
+        else:
+            technician = (tech_obj or '').strip() if isinstance(tech_obj, str) else ''
+
+        notes = (
+            getattr(m, 'maintenance_notes', None)
+            or getattr(m, 'notes', None)
+            or getattr(m, 'remarks', None)
+            or getattr(m, 'description', None)
+            or ''
+        )
+        updated = getattr(m, 'updated_at', None) or getattr(m, 'last_updated', None) or getattr(m, 'created_at', None)
+        updated_date = updated.date() if hasattr(updated, 'date') else updated
+
+        status_counts[status_key] = status_counts.get(status_key, 0) + 1
+        status_labels[status_key] = status_label
+
+        zs = zone_stats.setdefault(zone_name, {
+            'total': 0,
+            'running': 0,
+            'alerts': 0,
+            'down': 0,
+            'health_total': 0,
+            'next_date': None,
+        })
+        zs['total'] += 1
+        if status_key == 'RUNNING':
+            zs['running'] += 1
+        if status_key in ('MAINTENANCE', 'DOWN') or due_state == 'overdue':
+            zs['alerts'] += 1
+        if status_key == 'DOWN':
+            zs['down'] += 1
+        zs['health_total'] += health_pct
+        if next_date and (zs['next_date'] is None or next_date < zs['next_date']):
+            zs['next_date'] = next_date
+
+        machine_rows.append({
+            'code': code,
+            'name': name,
+            'zone_name': zone_name,
+            'status_key': status_key,
+            'status_label': status_label,
+            'status_tone': tone,
+            'priority': priority,
+            'is_down': status_key == 'DOWN',
+            'is_maint': status_key == 'MAINTENANCE',
+            'health_pct': health_pct,
+            'health_display': health_display,
+            'hours_display': hours_display,
+            'technician': technician,
+            'last_service_display': last_date.strftime('%d %b %Y') if last_date else '—',
+            'next_service_iso': next_date.isoformat() if next_date else '',
+            'next_service_display': next_date.strftime('%d %b %Y') if next_date else 'Scheduled',
+            'due_state': due_state,
+            'notes': notes,
+            'updated_display': updated_date.strftime('%d %b %Y') if updated_date else '—',
+        })
+
+    # Build Shop Zone Cards sorted by alerts first, then machine count
+    zone_cards = []
+    for zname, st in sorted(zone_stats.items(), key=lambda x: (-x[1]['alerts'], -x[1]['total'], x[0])):
+        avg_health = round(st['health_total'] / st['total']) if st['total'] else 0
+        if st['down'] > 0:
+            z_label, z_tone = 'Fault Alert', 'red'
+        elif st['alerts'] > 0:
+            z_label, z_tone = 'In Service', 'amber'
+        elif st['running'] > 0:
+            z_label, z_tone = 'Operational', 'green'
+        else:
+            z_label, z_tone = 'Standby', 'cyan'
+
+        zone_cards.append({
+            'name': zname,
+            'initial': zname[:1].upper() if zname else 'Z',
+            'sub_label': f"{st['running']} of {st['total']} active",
+            'total_count': st['total'],
+            'running_count': st['running'],
+            'alert_count': st['alerts'],
+            'avg_health': avg_health,
+            'next_service_display': st['next_date'].strftime('%d %b %Y') if st['next_date'] else 'Routine',
+            'status_label': z_label,
+            'status_tone': z_tone,
+        })
+
+    total_machines = len(machine_rows)
+    operational_count = running_count + idle_count
+    availability_pct = round((operational_count / total_machines) * 100) if total_machines else 0
+    avg_fleet_health = round(health_sum / total_machines) if total_machines else 0
+
+    sorted_status_keys = sorted(
+        status_counts.keys(),
+        key=lambda k: ERP_MACHINE_STATUS_META.get(k, ('', 'cyan', 3, 99))[3],
+    )
+
+    status_filters = [
+        {'key': k, 'label': status_labels[k], 'count': status_counts[k]}
+        for k in sorted_status_keys
+    ]
+
+    mix_segments = []
+    if total_machines > 0:
+        for k in sorted_status_keys:
+            tone = ERP_MACHINE_STATUS_META.get(k, ('', 'cyan', 3, 99))[1]
+            mix_segments.append({
+                'key': k,
+                'label': status_labels[k],
+                'tone': tone,
+                'pct': round((status_counts[k] / total_machines) * 100),
+            })
+
+    return {
+        'machine_rows': machine_rows,
+        'zone_cards': zone_cards,
+        'zone_filter_options': sorted(zone_stats.keys()),
+        'status_filters': status_filters,
+        'status_mix': {
+            'has_data': total_machines > 0,
+            'segments': mix_segments,
+        },
+        'maintenance_stats': [
+            {
+                'label': 'Total Machines',
+                'value': total_machines,
+                'meta': f"{running_count} running · {idle_count} idle",
+                'tone': 'cyan',
+            },
+            {
+                'label': 'Fleet Availability',
+                'value': f"{availability_pct}%",
+                'meta': f"{avg_fleet_health}% avg equipment health",
+                'tone': 'green' if availability_pct >= 75 else 'amber',
+            },
+            {
+                'label': 'In Maintenance',
+                'value': maint_count,
+                'meta': f"{due_alert_count} service due/overdue" if due_alert_count else 'Scheduled servicing',
+                'tone': 'amber',
+            },
+            {
+                'label': 'Breakdown / Down',
+                'value': down_count,
+                'meta': 'Immediate action needed' if down_count else 'All lines operational',
+                'tone': 'red' if down_count else 'green',
+            },
+        ],
+    }
+
+
+@never_cache
+def erp_maintenance_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'maintenance',
+        'module_title': 'Machine & Maintenance Management',
+        **_build_maintenance_module_context(),
+    }
+    return render(request, 'erp/erp_maintenance.html', context)
+
 @never_cache
 def erp_module_view(request, module_slug):
     dedicated_views = {
@@ -2619,13 +2942,13 @@ def erp_module_view(request, module_slug):
         'purchase': erp_purchase_view,
         'sales': erp_sales_view,
         'quality': erp_quality_view,
+        'maintenance': erp_maintenance_view,
     }
 
     if view_func := dedicated_views.get(module_slug):
         return view_func(request)
 
     fallback_modules = {
-        'maintenance': ('Machine & Maintenance Management', ERPMachine),
         'finance': ('Finance & Accounts', ERPFinancialRecord),
         'hr': ('HR & Payroll', ERPEmployee),
     }

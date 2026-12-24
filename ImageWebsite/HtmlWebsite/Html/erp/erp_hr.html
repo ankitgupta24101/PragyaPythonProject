@@ -1,0 +1,357 @@
+{% extends "erp/erp_dashboard.html" %}
+{% load string_utils %}
+
+{% block title %}{{ module_title }} | {% get_string 'app_name' %}{% endblock %}
+{% block description %}Manage plant workforce, department headcount, attendance performance, and monthly payroll distribution in Cognilume ERP.{% endblock %}
+{% block keywords %}Cognilume ERP HR, Payroll Management, Employee Directory, Attendance Tracking, Manufacturing Workforce ERP{% endblock %}
+{% block og_title %}{{ module_title }} | Cognilume ERP{% endblock %}
+{% block og_description %}Track live employee directories, department headcount, attendance rates, and monthly payroll in Cognilume ERP.{% endblock %}
+
+{% block erp_extra_css %}
+<link rel="stylesheet" href="/CSS/erp/erp_hr.css?v={% now 'U' %}">
+{% endblock %}
+
+{% block erp_content %}
+<!-- HR & Payroll Header Card -->
+<section class="erp-card hr-header-card">
+    <div class="hr-top-row">
+        <div class="hr-title-wrap">
+            <a href="{% url 'erp_dashboard' %}" class="erp-back-btn">
+                <span class="erp-icon" data-icon="chevrons-left"></span>
+                <span>Dashboard</span>
+            </a>
+            <div>
+                <h2 class="erp-module-heading cognilume-gradient-text">{{ module_title }}</h2>
+                <p class="hr-sub">Workforce directory, department allocation &amp; monthly payroll overview</p>
+            </div>
+        </div>
+        <span class="erp-count-badge" id="erpRecordCount">{{ hr_rows|length }} Records</span>
+    </div>
+
+    <!-- 4-Card HR & Payroll KPI Strip -->
+    <div class="hr-kpi-strip">
+        {% for stat in hr_stats %}
+        <div class="hr-kpi-tile {{ stat.tone }}">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+            {% if stat.meta %}<small>{{ stat.meta }}</small>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Interactive Department Workforce Mix Bar -->
+    {% if dept_mix.has_data %}
+    <div class="hr-mix-box">
+        <div class="hr-mix-head">
+            <span class="hr-mix-title">Department Workforce Mix</span>
+            <div class="hr-mix-legend">
+                {% for seg in dept_mix.segments %}
+                <button type="button" class="hr-legend-btn" data-jump-dept="{{ seg.key }}">
+                    <i class="dot {{ seg.tone }}"></i> {{ seg.label }} <strong>{{ seg.pct }}%</strong>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="hr-mix-bar" role="img" aria-label="Department headcount distribution">
+            {% for seg in dept_mix.segments %}
+            <button type="button"
+                    class="hr-mix-seg {{ seg.tone }}"
+                    data-width="{{ seg.pct }}"
+                    data-jump-dept="{{ seg.key }}"
+                    title="Filter {{ seg.label }} ({{ seg.pct }}%)"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- View Tabs (Employees vs Departments) -->
+    <div class="hr-view-tabs" role="tablist" aria-label="HR and Payroll views">
+        <button type="button" class="hr-tab-btn active" role="tab" aria-selected="true" data-tab="employees">
+            <span class="erp-icon" data-icon="users"></span>
+            <span>Employees</span>
+            <b>{{ hr_rows|length }}</b>
+        </button>
+        <button type="button" class="hr-tab-btn" role="tab" aria-selected="false" data-tab="departments">
+            <span class="erp-icon" data-icon="briefcase"></span>
+            <span>Departments</span>
+            <b>{{ dept_cards|length }}</b>
+        </button>
+    </div>
+
+    <!-- Employee Filter & Sort Toolbar -->
+    <div class="hr-toolbar" id="hrEmployeesToolbar">
+        <div class="hr-filter-bar" id="erpDeptFilters">
+            <button type="button" class="hr-filter-chip active" data-filter="ALL">All ({{ hr_rows|length }})</button>
+            {% for df in dept_filters %}
+            <button type="button" class="hr-filter-chip" data-filter="{{ df.key }}">
+                {{ df.label }} ({{ df.count }})
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="hr-controls">
+            {% if status_filter_options %}
+            <select class="erp-select hr-select" id="hrStatusFilter" aria-label="Filter by employment status">
+                <option value="ALL" selected>All Statuses</option>
+                {% for st in status_filter_options %}
+                <option value="{{ st.key }}">{{ st.label }}</option>
+                {% endfor %}
+            </select>
+            {% endif %}
+
+            <select class="erp-select hr-select" id="hrSortSelect" aria-label="Sort employees">
+                <option value="default" selected>Sort: Default</option>
+                <option value="salary_desc">Payroll: High-Low</option>
+                <option value="salary_asc">Payroll: Low-High</option>
+                <option value="attendance_desc">Attendance: High-Low</option>
+                <option value="name_asc">Name: A-Z</option>
+                <option value="code_asc">Emp ID: A-Z</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- TAB 1: Employee Directory Table (Desktop) / Flat 3-Row Cards (Mobile) -->
+<section class="erp-card hr-table-card" id="hrEmployeesSection">
+    {% if hr_rows %}
+    <div class="erp-table-wrap">
+        <table class="erp-table hr-responsive-table" id="erpModuleTable">
+            <thead>
+                <tr>
+                    <th class="col-index">#</th>
+                    <th>Employee / ID</th>
+                    <th>Department</th>
+                    <th>Monthly Payroll</th>
+                    <th>Attendance</th>
+                    <th>Shift / Joined</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in hr_rows %}
+                <tr class="emp-row is-{{ row.status_tone }}"
+                    tabindex="0"
+                    data-index="{{ forloop.counter }}"
+                    data-code="{{ row.emp_code }}"
+                    data-name="{{ row.full_name }}"
+                    data-role="{{ row.designation }}"
+                    data-dept="{{ row.department }}"
+                    data-dept-tone="{{ row.dept_tone }}"
+                    data-status="{{ row.status_key }}"
+                    data-status-label="{{ row.status_label }}"
+                    data-status-tone="{{ row.status_tone }}"
+                    data-salary="{{ row.salary_num }}"
+                    data-salary-display="{{ row.salary_display }}"
+                    data-annual-display="{{ row.annual_display }}"
+                    data-payroll-share="{{ row.payroll_share_pct }}"
+                    data-attendance="{{ row.attendance_pct }}"
+                    data-attendance-tone="{{ row.attendance_tone }}"
+                    data-shift="{{ row.shift_label }}"
+                    data-joined="{{ row.joined_display }}"
+                    data-phone="{{ row.phone }}"
+                    data-email="{{ row.email }}"
+                    data-notes="{{ row.notes }}">
+
+                    <td class="cell-index" data-label="#">{{ forloop.counter }}</td>
+
+                    <td class="cell-emp" data-label="Employee">
+                        <div class="hr-emp-wrap">
+                            <span class="hr-emp-avatar tone-{{ row.dept_tone }}">{{ row.initial }}</span>
+                            <div class="hr-emp-id">
+                                <span class="hr-code">{{ row.emp_code }}</span>
+                                <strong class="hr-name">{{ row.full_name }}</strong>
+                                <small class="emp-meta">{{ row.designation }}</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="cell-dept" data-label="Department">
+                        <span class="hr-dept-tag tone-{{ row.dept_tone }}">{{ row.department }}</span>
+                        <small class="emp-meta">{{ row.shift_label }}</small>
+                    </td>
+
+                    <td class="cell-payroll" data-label="Monthly Payroll">
+                        <div class="hr-pay-top">
+                            <strong class="hr-salary">{{ row.salary_display }}</strong>
+                            <small>{% if row.has_salary %}{{ row.payroll_share_pct }}% share{% else %}{{ row.attendance_pct }}% att.{% endif %}</small>
+                        </div>
+                        <div class="hr-pay-bar">
+                            <div class="progress-track">
+                                <div class="progress-fill tone-{{ row.bar_tone }}" data-progress="{{ row.bar_pct }}"></div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="cell-attendance" data-label="Attendance">
+                        <strong class="hr-att-val tone-{{ row.attendance_tone }}">{{ row.attendance_pct }}%</strong>
+                        <small class="emp-meta">{{ row.attendance_label }}</small>
+                    </td>
+
+                    <td class="cell-joined" data-label="Joined">
+                        <span class="hr-date">{{ row.joined_display }}</span>
+                        <small class="emp-meta">{{ row.shift_label }}</small>
+                    </td>
+
+                    <td class="cell-status" data-label="Status">
+                        <span class="erp-status-pill tone-{{ row.status_tone }}">{{ row.status_label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty Filter Result State -->
+    <div class="hr-no-matches" id="hrNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="search"></span>
+        <h4>No matching employees</h4>
+        <p>Try clearing the search query or resetting your active filters.</p>
+        <button type="button" class="hr-reset-btn" id="hrResetFilters">Reset Filters</button>
+    </div>
+    {% else %}
+    <div class="erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="users"></span>
+        <h4>No Employees Found</h4>
+        <p>Add employee profiles from the Django Admin panel under <strong>ERP Management</strong> to manage workforce and payroll here.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- TAB 2: Department Summary Grid -->
+<section class="hr-depts-section" id="hrDeptsSection" hidden>
+    {% if dept_cards %}
+    <div class="hr-dept-grid" id="hrDeptGrid">
+        {% for d in dept_cards %}
+        <article class="erp-card hr-dept-card" data-dept-name="{{ d.name|lower }}">
+            <div class="hr-dept-head">
+                <div class="hr-dept-avatar tone-{{ d.tone }}">{{ d.initial }}</div>
+                <div class="hr-dept-id">
+                    <h3>{{ d.name }}</h3>
+                    <small>{{ d.active_count }} of {{ d.total_count }} active</small>
+                </div>
+                <span class="erp-status-pill tone-{{ d.tone }}">{{ d.headcount_pct }}% Staff</span>
+            </div>
+
+            <div class="hr-dept-metrics">
+                <div>
+                    <span>Staff</span>
+                    <strong>{{ d.total_count }}</strong>
+                </div>
+                <div>
+                    <span>Payroll</span>
+                    <strong>{{ d.payroll_compact }}</strong>
+                </div>
+                <div>
+                    <span>Avg Pay</span>
+                    <strong>{{ d.avg_pay_compact }}</strong>
+                </div>
+            </div>
+
+            <div class="hr-dept-progress">
+                <div class="hr-dept-progress-row">
+                    <span>Avg Attendance</span>
+                    <strong>{{ d.avg_attendance }}%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill tone-{{ d.tone }}" data-progress="{{ d.avg_attendance }}"></div>
+                </div>
+            </div>
+
+            <div class="hr-dept-foot">
+                <span class="hr-dept-share">Payroll Share: <strong>{{ d.payroll_share_pct }}%</strong></span>
+                <button type="button" class="hr-dept-jump" data-filter-dept="{{ d.name }}">
+                    View Staff &rarr;
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="erp-card hr-no-matches" id="hrDeptNoMatches" hidden>
+        <span class="erp-icon erp-empty-icon" data-icon="briefcase"></span>
+        <h4>No matching departments</h4>
+        <p>Try a different department name in the search bar.</p>
+    </div>
+    {% else %}
+    <div class="erp-card erp-empty-state">
+        <span class="erp-icon erp-empty-icon" data-icon="briefcase"></span>
+        <h4>No Department Analytics Yet</h4>
+        <p>Department cards populate automatically as employee records are added.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Quick-Inspect Employee & Payslip Modal -->
+<div class="hr-modal-backdrop" id="hrDetailModal" aria-hidden="true">
+    <div class="hr-modal" role="dialog" aria-modal="true" aria-labelledby="hrModalTitle">
+        <div class="hr-modal-head">
+            <div>
+                <span class="hr-code" id="hrModalCode"></span>
+                <h3 id="hrModalTitle"></h3>
+            </div>
+            <button type="button" class="hr-modal-close" id="hrModalClose" aria-label="Close employee details">
+                <span class="erp-icon" data-icon="close"></span>
+            </button>
+        </div>
+
+        <div class="hr-modal-status-row">
+            <span class="erp-status-pill" id="hrModalStatus"></span>
+            <span class="hr-dept-tag" id="hrModalDeptPill"></span>
+        </div>
+
+        <div class="hr-modal-pay-banner">
+            <span>Monthly Compensation</span>
+            <strong id="hrModalSalary"></strong>
+            <small id="hrModalAnnual"></small>
+        </div>
+
+        <div class="hr-modal-grid">
+            <div class="hr-modal-stat">
+                <span>Designation</span>
+                <strong id="hrModalRole"></strong>
+            </div>
+            <div class="hr-modal-stat">
+                <span>Work Shift</span>
+                <strong id="hrModalShift"></strong>
+            </div>
+            <div class="hr-modal-stat">
+                <span>Joined On</span>
+                <strong id="hrModalJoined"></strong>
+            </div>
+            <div class="hr-modal-stat">
+                <span>Payroll Share</span>
+                <strong id="hrModalShare"></strong>
+            </div>
+        </div>
+
+        <div class="hr-modal-attendance">
+            <div class="hr-modal-att-row">
+                <span>Monthly Attendance Score</span>
+                <strong id="hrModalAttPct"></strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="hrModalAttBar"></div>
+            </div>
+        </div>
+
+        <div class="hr-modal-contact" id="hrModalContactBox" hidden>
+            <span>Contact Details</span>
+            <p id="hrModalContact"></p>
+        </div>
+
+        <div class="hr-modal-notes" id="hrModalNotesBox" hidden>
+            <span>HR Remarks</span>
+            <p id="hrModalNotes"></p>
+        </div>
+
+        <div class="hr-modal-footer">
+            <span>Emp ID: <strong id="hrModalEmpId"></strong></span>
+            <span>Unit: <strong>CHW Forge Pvt. Ltd.</strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block erp_extra_js %}
+<script src="/JavaScript/erp/erp_hr.js?v={% now 'U' %}"></script>
+{% endblock %}

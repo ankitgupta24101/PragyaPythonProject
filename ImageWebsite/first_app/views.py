@@ -3201,6 +3201,316 @@ def erp_finance_view(request):
     }
     return render(request, 'erp/erp_finance.html', context)
 
+ERP_HR_STATUS_META = {
+    'ACTIVE': ('Active', 'green', 1),
+    'PRESENT': ('Active', 'green', 1),
+    'ON_SHIFT': ('On Shift', 'green', 1),
+    'ON_LEAVE': ('On Leave', 'amber', 2),
+    'LEAVE': ('On Leave', 'amber', 2),
+    'PROBATION': ('Probation', 'purple', 3),
+    'INACTIVE': ('Inactive', 'red', 4),
+    'TERMINATED': ('Inactive', 'red', 4),
+}
+
+ERP_HR_DEPT_TONES = {
+    'production': 'cyan',
+    'forging': 'amber',
+    'quality control': 'green',
+    'maintenance': 'purple',
+    'inventory': 'cyan',
+    'hr & admin': 'purple',
+    'finance': 'green',
+    'sales': 'amber',
+}
+
+
+def _build_hr_module_context():
+    employees = list(ERPEmployee.objects.all().order_by('id'))
+
+    parsed = []
+    total_payroll = Decimal('0')
+    active_count = 0
+    leave_count = 0
+    attendance_sum = 0
+    salary_values = []
+
+    for emp in employees:
+        emp_code = (
+            getattr(emp, 'employee_id', None)
+            or getattr(emp, 'emp_code', None)
+            or getattr(emp, 'code', None)
+            or f"EMP-{1000 + emp.id}"
+        )
+
+        full_name = (
+            getattr(emp, 'full_name', None)
+            or getattr(emp, 'name', None)
+            or f"{getattr(emp, 'first_name', '')} {getattr(emp, 'last_name', '')}".strip()
+            or str(emp)
+        )
+
+        department = (
+            (emp.get_department_display() if hasattr(emp, 'get_department_display') else getattr(emp, 'department', None))
+            or 'Operations'
+        )
+        department = str(department).strip()
+
+        designation = (
+            getattr(emp, 'designation', None)
+            or getattr(emp, 'role', None)
+            or getattr(emp, 'job_title', None)
+            or getattr(emp, 'position', None)
+            or f"{department} Specialist"
+        )
+
+        salary_raw = (
+            getattr(emp, 'monthly_salary', None)
+            or getattr(emp, 'salary', None)
+            or getattr(emp, 'base_salary', None)
+            or getattr(emp, 'basic_salary', None)
+            or 0
+        )
+        salary_dec = Decimal(salary_raw or 0)
+        salary_num = float(salary_dec)
+        total_payroll += salary_dec
+        if salary_num > 0:
+            salary_values.append(salary_num)
+
+        raw_status = getattr(emp, 'status', None) or getattr(emp, 'employment_status', None)
+        if raw_status:
+            status_raw_key = str(raw_status).upper().replace(' ', '_')
+        else:
+            is_active_flag = getattr(emp, 'is_active', True)
+            status_raw_key = 'ACTIVE' if is_active_flag else 'INACTIVE'
+
+        default_label, status_tone, _ = ERP_HR_STATUS_META.get(
+            status_raw_key, (status_raw_key.replace('_', ' ').title(), 'cyan', 99)
+        )
+        if hasattr(emp, 'get_status_display'):
+            status_label = emp.get_status_display()
+        elif hasattr(emp, 'get_employment_status_display'):
+            status_label = emp.get_employment_status_display()
+        else:
+            status_label = default_label
+
+        if status_raw_key in ('ACTIVE', 'PRESENT', 'ON_SHIFT'):
+            status_key = 'ACTIVE'
+            active_count += 1
+        elif status_raw_key in ('ON_LEAVE', 'LEAVE'):
+            status_key = 'ON_LEAVE'
+            leave_count += 1
+        elif status_raw_key in ('INACTIVE', 'TERMINATED'):
+            status_key = 'INACTIVE'
+        else:
+            status_key = status_raw_key
+
+        att_raw = (
+            getattr(emp, 'attendance_percentage', None)
+            or getattr(emp, 'attendance_rate', None)
+            or getattr(emp, 'attendance', None)
+        )
+        if att_raw is not None:
+            att_pct = max(0, min(100, round(float(att_raw))))
+        else:
+            att_pct = 96 if status_key == 'ACTIVE' else (72 if status_key == 'ON_LEAVE' else 0)
+        attendance_sum += att_pct
+
+        shift_label = (
+            (emp.get_shift_display() if hasattr(emp, 'get_shift_display') else getattr(emp, 'shift', None))
+            or 'Day Shift'
+        )
+
+        joined = (
+            getattr(emp, 'joining_date', None)
+            or getattr(emp, 'date_joined', None)
+            or getattr(emp, 'hire_date', None)
+            or getattr(emp, 'created_at', None)
+        )
+        joined_date = joined.date() if hasattr(joined, 'date') else joined
+
+        phone = getattr(emp, 'phone', None) or getattr(emp, 'phone_number', None) or getattr(emp, 'mobile', None) or ''
+        email = getattr(emp, 'email', None) or ''
+        notes = getattr(emp, 'notes', None) or getattr(emp, 'remarks', None) or ''
+
+        parsed.append({
+            'emp_code': emp_code,
+            'full_name': full_name,
+            'department': department,
+            'designation': designation,
+            'salary_dec': salary_dec,
+            'salary_num': salary_num,
+            'status_key': status_key,
+            'status_label': status_label,
+            'status_tone': status_tone,
+            'att_pct': att_pct,
+            'shift_label': str(shift_label),
+            'joined_date': joined_date,
+            'phone': str(phone).strip(),
+            'email': str(email).strip(),
+            'notes': str(notes).strip(),
+        })
+
+    total_payroll_float = float(total_payroll)
+    max_salary = max(salary_values, default=0)
+    fallback_tones = ['cyan', 'amber', 'green', 'purple']
+
+    hr_rows = []
+    dept_stats = {}
+    status_seen = {}
+
+    for idx, p in enumerate(parsed):
+        dept = p['department']
+        dept_tone = ERP_HR_DEPT_TONES.get(dept.lower(), fallback_tones[idx % len(fallback_tones)])
+        has_salary = p['salary_num'] > 0
+        payroll_share = round((p['salary_num'] / total_payroll_float) * 100, 1) if total_payroll_float > 0 else 0
+
+        att_pct = p['att_pct']
+        if att_pct >= 90:
+            att_tone, att_label = 'green', 'Excellent'
+        elif att_pct >= 75:
+            att_tone, att_label = 'amber', 'Regular'
+        else:
+            att_tone, att_label = 'red', 'Low'
+
+        bar_pct = max(10, round((p['salary_num'] / max_salary) * 100)) if max_salary > 0 else att_pct
+        bar_tone = dept_tone if has_salary else att_tone
+
+        status_seen[p['status_key']] = p['status_label']
+
+        ds = dept_stats.setdefault(dept, {
+            'total': 0,
+            'active': 0,
+            'payroll': Decimal('0'),
+            'att_sum': 0,
+            'tone': dept_tone,
+        })
+        ds['total'] += 1
+        if p['status_key'] == 'ACTIVE':
+            ds['active'] += 1
+        ds['payroll'] += p['salary_dec']
+        ds['att_sum'] += att_pct
+
+        hr_rows.append({
+            'emp_code': p['emp_code'],
+            'full_name': p['full_name'],
+            'initial': p['full_name'][:1].upper() if p['full_name'] else 'E',
+            'designation': p['designation'],
+            'department': dept,
+            'dept_tone': dept_tone,
+            'status_key': p['status_key'],
+            'status_label': p['status_label'],
+            'status_tone': p['status_tone'],
+            'has_salary': has_salary,
+            'salary_num': p['salary_num'],
+            'salary_display': f"₹ {p['salary_num']:,.0f}" if has_salary else 'On File',
+            'annual_display': _format_inr_compact(p['salary_num'] * 12) if has_salary else '',
+            'payroll_share_pct': payroll_share,
+            'bar_pct': bar_pct,
+            'bar_tone': bar_tone,
+            'attendance_pct': att_pct,
+            'attendance_tone': att_tone,
+            'attendance_label': att_label,
+            'shift_label': p['shift_label'],
+            'joined_display': p['joined_date'].strftime('%d %b %Y') if p['joined_date'] else '—',
+            'phone': p['phone'],
+            'email': p['email'],
+            'notes': p['notes'],
+        })
+
+    total_staff = len(hr_rows)
+    avg_attendance = round(attendance_sum / total_staff) if total_staff else 0
+    avg_salary = (total_payroll_float / total_staff) if total_staff else 0
+
+    sorted_depts = sorted(dept_stats.items(), key=lambda x: (-x[1]['total'], -float(x[1]['payroll']), x[0]))
+
+    dept_filters = [
+        {'key': dname, 'label': dname, 'count': st['total']}
+        for dname, st in sorted_depts
+    ]
+
+    dept_cards = []
+    mix_segments = []
+    for dname, st in sorted_depts:
+        dept_pay = float(st['payroll'])
+        dept_avg_pay = dept_pay / st['total'] if st['total'] else 0
+        headcount_pct = round((st['total'] / total_staff) * 100) if total_staff else 0
+        pay_share_pct = round((dept_pay / total_payroll_float) * 100, 1) if total_payroll_float > 0 else 0
+        dept_avg_att = round(st['att_sum'] / st['total']) if st['total'] else 0
+
+        dept_cards.append({
+            'name': dname,
+            'initial': dname[:1].upper() if dname else 'D',
+            'tone': st['tone'],
+            'total_count': st['total'],
+            'active_count': st['active'],
+            'headcount_pct': headcount_pct,
+            'payroll_compact': _format_inr_compact(dept_pay) if dept_pay > 0 else '—',
+            'avg_pay_compact': _format_inr_compact(dept_avg_pay) if dept_avg_pay > 0 else '—',
+            'payroll_share_pct': pay_share_pct,
+            'avg_attendance': dept_avg_att,
+        })
+
+        if total_staff > 0:
+            mix_segments.append({
+                'key': dname,
+                'label': dname,
+                'tone': st['tone'],
+                'pct': headcount_pct,
+            })
+
+    status_filter_options = [
+        {'key': k, 'label': status_seen[k]}
+        for k in sorted(status_seen.keys(), key=lambda k: ERP_HR_STATUS_META.get(k, ('', 'cyan', 99))[2])
+    ]
+
+    return {
+        'hr_rows': hr_rows,
+        'dept_cards': dept_cards,
+        'dept_filters': dept_filters,
+        'status_filter_options': status_filter_options,
+        'dept_mix': {
+            'has_data': len(mix_segments) > 0,
+            'segments': mix_segments,
+        },
+        'hr_stats': [
+            {
+                'label': 'Total Workforce',
+                'value': total_staff,
+                'meta': f"{active_count} active · {leave_count} on leave",
+                'tone': 'cyan',
+            },
+            {
+                'label': 'Monthly Payroll',
+                'value': _format_inr_compact(total_payroll) if total_payroll_float > 0 else 'Configured',
+                'meta': f"Avg {_format_inr_compact(avg_salary)} / employee" if avg_salary > 0 else f"{total_staff} staff on roll",
+                'tone': 'green',
+            },
+            {
+                'label': 'Avg Attendance',
+                'value': f"{avg_attendance}%",
+                'meta': 'Monthly shop-floor score',
+                'tone': 'green' if avg_attendance >= 90 else 'amber',
+            },
+            {
+                'label': 'Departments',
+                'value': len(dept_cards),
+                'meta': f"{sorted_depts[0][0]} largest ({sorted_depts[0][1]['total']})" if sorted_depts else 'No units yet',
+                'tone': 'purple',
+            },
+        ],
+    }
+
+
+@never_cache
+def erp_hr_view(request):
+    context = {
+        **_get_erp_shell_context(request),
+        'active_module': 'hr',
+        'module_title': 'HR & Payroll',
+        **_build_hr_module_context(),
+    }
+    return render(request, 'erp/erp_hr.html', context)
+
 @never_cache
 def erp_module_view(request, module_slug):
     dedicated_views = {
@@ -3211,27 +3521,11 @@ def erp_module_view(request, module_slug):
         'quality': erp_quality_view,
         'maintenance': erp_maintenance_view,
         'finance': erp_finance_view,
+        'hr': erp_hr_view,
     }
 
-    if view_func := dedicated_views.get(module_slug):
-        return view_func(request)
-
-    fallback_modules = {
-        'hr': ('HR & Payroll', ERPEmployee),
-    }
-
-    if module_slug not in fallback_modules:
-        return erp_inventory_view(request)
-
-    title, model_cls = fallback_modules[module_slug]
-
-    context = {
-        **_get_erp_shell_context(request),
-        'active_module': module_slug,
-        'module_title': title,
-        'records': model_cls.objects.all()[:50],
-    }
-    return render(request, 'erp/erp_dashboard.html', context)
+    view_func = dedicated_views.get(module_slug, erp_inventory_view)
+    return view_func(request)
 
 
 def erp_analytics_api(request):

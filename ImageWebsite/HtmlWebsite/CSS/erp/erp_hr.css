@@ -1,0 +1,1806 @@
+/* =========================================================
+   1. HR & PAYROLL HEADER CARD
+   ========================================================= */
+.hr-header-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.hr-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.hr-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.hr-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--erp-muted);
+    text-align: left;
+}
+
+/* =========================================================
+   2. 4-CARD HR & PAYROLL KPI STRIP
+   ========================================================= */
+.hr-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.hr-kpi-tile {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 11px 14px 11px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hr-kpi-tile:hover {
+    border-color: rgba(0, 210, 255, 0.28);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+.hr-kpi-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--erp-cyan);
+}
+
+.hr-kpi-tile.green::before {
+    background: var(--erp-green);
+}
+
+.hr-kpi-tile.amber::before {
+    background: var(--erp-amber);
+}
+
+.hr-kpi-tile.purple::before {
+    background: var(--erp-purple);
+}
+
+.hr-kpi-tile.red::before {
+    background: var(--erp-red);
+}
+
+.hr-kpi-tile span {
+    font-size: 0.7rem;
+    color: var(--erp-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.3;
+}
+
+.hr-kpi-tile strong {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.hr-kpi-tile small {
+    font-size: 0.69rem;
+    color: var(--erp-muted);
+    line-height: 1.3;
+}
+
+/* =========================================================
+   3. INTERACTIVE DEPARTMENT WORKFORCE MIX BAR
+   ========================================================= */
+.hr-mix-box {
+    background: var(--erp-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.hr-mix-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+}
+
+.hr-mix-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--erp-muted);
+}
+
+.hr-mix-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px 10px;
+    flex-wrap: wrap;
+}
+
+.hr-legend-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.hr-legend-btn strong {
+    color: #ffffff;
+}
+
+.hr-legend-btn:hover {
+    color: #ffffff;
+    background: rgba(0, 210, 255, 0.1);
+    border-color: rgba(0, 210, 255, 0.32);
+}
+
+.hr-legend-btn:active {
+    transform: scale(0.96);
+}
+
+.dot.green {
+    background: var(--erp-green);
+}
+
+.dot.red {
+    background: var(--erp-red);
+}
+
+.dot.muted {
+    background: var(--erp-muted);
+}
+
+.hr-mix-bar {
+    display: flex;
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    gap: 2px;
+}
+
+.hr-mix-seg {
+    width: 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.2s ease;
+}
+
+.hr-mix-seg:hover {
+    opacity: 0.9;
+    filter: brightness(1.18);
+}
+
+.hr-mix-seg.cyan {
+    background: var(--erp-cyan);
+}
+
+.hr-mix-seg.green {
+    background: var(--erp-green);
+}
+
+.hr-mix-seg.amber {
+    background: var(--erp-amber);
+}
+
+.hr-mix-seg.purple {
+    background: var(--erp-purple);
+}
+
+.hr-mix-seg.red {
+    background: var(--erp-red);
+}
+
+.hr-mix-seg.muted {
+    background: var(--erp-muted);
+}
+
+/* =========================================================
+   4. VIEW TABS & FILTER TOOLBAR
+   ========================================================= */
+.hr-view-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 12px;
+    background: rgba(5, 9, 24, 0.9);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    align-self: flex-start;
+    max-width: 100%;
+}
+
+.hr-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.hr-tab-btn .erp-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.hr-tab-btn b {
+    font-size: 0.67rem;
+    font-weight: 700;
+    min-width: 20px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #cbd5e1;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.hr-tab-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.hr-tab-btn:active {
+    transform: scale(0.97);
+}
+
+.hr-tab-btn.active {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(139, 92, 246, 0.16));
+    border-color: rgba(0, 210, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 210, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hr-tab-btn.active .erp-icon {
+    color: var(--erp-cyan);
+}
+
+.hr-tab-btn.active b {
+    background: rgba(0, 210, 255, 0.24);
+    color: var(--erp-cyan);
+}
+
+.hr-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(6, 11, 27, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hr-toolbar[hidden] {
+    display: none;
+}
+
+.hr-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.hr-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    background: rgba(13, 21, 48, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: var(--erp-muted);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.hr-filter-chip:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    color: #ffffff;
+    background: rgba(0, 210, 255, 0.08);
+}
+
+.hr-filter-chip:active {
+    transform: scale(0.96);
+}
+
+.hr-filter-chip.active {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.22), rgba(139, 92, 246, 0.14));
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.22);
+}
+
+.hr-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.hr-select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 35px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 7px 32px 7px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(0, 210, 255, 0.22);
+    background-color: rgba(10, 17, 38, 0.95);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300d2ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px 14px;
+    color: #f1f5f9;
+    font-size: 0.76rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.hr-select:hover {
+    border-color: rgba(0, 210, 255, 0.45);
+    background-color: rgba(13, 22, 48, 0.98);
+}
+
+.hr-select:focus {
+    border-color: var(--erp-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.14);
+}
+
+.hr-select option {
+    background-color: #070c1b;
+    color: #f1f5f9;
+}
+
+.hr-tab-btn:focus-visible,
+.hr-filter-chip:focus-visible,
+.hr-legend-btn:focus-visible,
+.hr-reset-btn:focus-visible,
+.hr-dept-jump:focus-visible,
+.hr-modal-close:focus-visible,
+.emp-row:focus-visible {
+    outline: 2px solid var(--erp-cyan);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   5. EMPLOYEE DIRECTORY TABLE (DESKTOP)
+   ========================================================= */
+.hr-table-card {
+    padding: 0;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.hr-table-card[hidden],
+.hr-depts-section[hidden] {
+    display: none;
+}
+
+.hr-responsive-table .col-index,
+.hr-responsive-table .cell-index {
+    width: 44px;
+    color: var(--erp-muted);
+    font-weight: 600;
+}
+
+.emp-row {
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+
+.emp-row.is-green td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-green);
+}
+
+.emp-row.is-amber td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-amber);
+}
+
+.emp-row.is-red td:first-child {
+    box-shadow: inset 3px 0 0 var(--erp-red);
+}
+
+.cell-emp {
+    min-width: 225px;
+}
+
+.hr-emp-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.hr-emp-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    background: rgba(0, 210, 255, 0.16);
+    border: 1px solid rgba(0, 210, 255, 0.34);
+    color: var(--erp-cyan);
+}
+
+.hr-emp-avatar.tone-green {
+    background: rgba(0, 230, 118, 0.15);
+    border-color: rgba(0, 230, 118, 0.36);
+    color: var(--erp-green);
+}
+
+.hr-emp-avatar.tone-amber {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.38);
+    color: var(--erp-amber);
+}
+
+.hr-emp-avatar.tone-purple {
+    background: rgba(139, 92, 246, 0.18);
+    border-color: rgba(139, 92, 246, 0.42);
+    color: #c4b5fd;
+}
+
+.hr-emp-avatar.tone-red {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #f87171;
+}
+
+.hr-emp-id {
+    min-width: 0;
+}
+
+.hr-code {
+    display: block;
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--erp-cyan);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.hr-name {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.emp-meta {
+    display: block;
+    font-size: 0.71rem;
+    color: var(--erp-muted);
+    margin-top: 2px;
+}
+
+/* Department Tag */
+.cell-dept {
+    min-width: 140px;
+}
+
+.hr-dept-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    background: rgba(0, 210, 255, 0.12);
+    color: var(--erp-cyan);
+    border: 1px solid rgba(0, 210, 255, 0.28);
+}
+
+.hr-dept-tag.tone-green {
+    background: rgba(0, 230, 118, 0.12);
+    color: var(--erp-green);
+    border-color: rgba(0, 230, 118, 0.32);
+}
+
+.hr-dept-tag.tone-amber {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.34);
+}
+
+.hr-dept-tag.tone-purple {
+    background: rgba(139, 92, 246, 0.14);
+    color: #c4b5fd;
+    border-color: rgba(139, 92, 246, 0.36);
+}
+
+.hr-dept-tag.tone-red {
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.36);
+}
+
+/* Monthly Payroll Bar Cell */
+.cell-payroll {
+    min-width: 170px;
+}
+
+.hr-pay-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.hr-salary {
+    font-size: 0.87rem;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.hr-pay-top small {
+    font-size: 0.67rem;
+    color: var(--erp-muted);
+    white-space: nowrap;
+}
+
+.hr-pay-bar .progress-track {
+    height: 6px;
+}
+
+.progress-fill.tone-green {
+    background: linear-gradient(90deg, #00d2ff, #00e676);
+}
+
+.progress-fill.tone-cyan {
+    background: linear-gradient(90deg, #00d2ff, #38bdf8);
+}
+
+.progress-fill.tone-amber {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.progress-fill.tone-purple {
+    background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+}
+
+.progress-fill.tone-red {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+/* Attendance & Joined Cells */
+.hr-att-val {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.hr-att-val.tone-green {
+    color: var(--erp-green);
+}
+
+.hr-att-val.tone-amber {
+    color: var(--erp-amber);
+}
+
+.hr-att-val.tone-red {
+    color: #f87171;
+}
+
+.hr-date {
+    display: block;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+/* Status Pill Tones */
+.erp-status-pill.tone-green {
+    background: rgba(0, 230, 118, 0.14);
+    color: var(--erp-green);
+    border-color: rgba(0, 230, 118, 0.35);
+}
+
+.erp-status-pill.tone-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--erp-amber);
+    border-color: rgba(245, 158, 11, 0.38);
+}
+
+.erp-status-pill.tone-purple {
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+    border-color: rgba(139, 92, 246, 0.42);
+}
+
+.erp-status-pill.tone-red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.erp-status-pill.tone-muted {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* Empty Filter Result State */
+.hr-no-matches {
+    text-align: center;
+    padding: 42px 20px;
+    color: var(--erp-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.hr-no-matches[hidden] {
+    display: none;
+}
+
+.hr-no-matches h4 {
+    margin: 4px 0 0;
+    color: #ffffff;
+}
+
+.hr-no-matches p {
+    margin: 0 0 6px;
+    font-size: 0.8rem;
+}
+
+.hr-reset-btn {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--erp-cyan);
+    background: rgba(0, 210, 255, 0.12);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hr-reset-btn:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+/* =========================================================
+   6. DEPARTMENT BREAKDOWN GRID (TAB 2)
+   ========================================================= */
+.hr-depts-section {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.hr-dept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.hr-dept-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.hr-dept-card:hover {
+    border-color: rgba(0, 210, 255, 0.34);
+    transform: translateY(-2px);
+}
+
+.hr-dept-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.hr-dept-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(139, 92, 246, 0.2));
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    color: var(--erp-cyan);
+    font-weight: 800;
+    font-size: 0.88rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.hr-dept-avatar.tone-green {
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.22), rgba(0, 210, 255, 0.16));
+    border-color: rgba(0, 230, 118, 0.35);
+    color: var(--erp-green);
+}
+
+.hr-dept-avatar.tone-amber {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(0, 210, 255, 0.12));
+    border-color: rgba(245, 158, 11, 0.38);
+    color: var(--erp-amber);
+}
+
+.hr-dept-avatar.tone-purple {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(0, 210, 255, 0.16));
+    border-color: rgba(139, 92, 246, 0.4);
+    color: #c4b5fd;
+}
+
+.hr-dept-id {
+    flex: 1;
+    min-width: 0;
+}
+
+.hr-dept-id h3 {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #ffffff;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hr-dept-id small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--erp-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hr-dept-head .erp-status-pill {
+    flex-shrink: 0;
+}
+
+.hr-dept-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 7px 10px;
+    min-width: 0;
+}
+
+.hr-dept-metrics>div {
+    min-width: 0;
+}
+
+.hr-dept-metrics>div+div {
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
+    padding-left: 8px;
+}
+
+.hr-dept-metrics span {
+    display: block;
+    font-size: 0.59rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: var(--erp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hr-dept-metrics strong {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 1px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hr-dept-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.hr-dept-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.71rem;
+    color: var(--erp-muted);
+}
+
+.hr-dept-progress-row strong {
+    color: var(--erp-cyan);
+    flex-shrink: 0;
+}
+
+.hr-dept-progress .progress-track {
+    flex: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.hr-dept-progress .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.55s ease;
+}
+
+.hr-dept-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hr-dept-share {
+    font-size: 0.72rem;
+    color: var(--erp-muted);
+}
+
+.hr-dept-share strong {
+    color: #e2e8f0;
+}
+
+.hr-dept-jump {
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    color: var(--erp-cyan);
+    font-family: inherit;
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.hr-dept-jump:hover {
+    background: var(--erp-cyan);
+    color: #030613;
+}
+
+.hr-dept-jump:active {
+    transform: scale(0.95);
+}
+
+/* =========================================================
+   7. QUICK-INSPECT EMPLOYEE & PAYSLIP MODAL
+   ========================================================= */
+.hr-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(2, 6, 20, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.hr-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.hr-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, #0d1530 0%, #070c1b 100%);
+    border: 1px solid var(--erp-border-strong);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 210, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.22s ease;
+}
+
+.hr-modal-backdrop.open .hr-modal {
+    transform: translateY(0) scale(1);
+}
+
+.hr-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.hr-modal-head h3 {
+    margin: 3px 0 0;
+    font-size: 1.06rem;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.hr-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--erp-border);
+    background: var(--erp-surface);
+    color: var(--erp-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.hr-modal-close:hover {
+    border-color: var(--erp-cyan);
+    color: #ffffff;
+}
+
+.hr-modal-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hr-modal-pay-banner {
+    background: linear-gradient(135deg, rgba(0, 210, 255, 0.08), rgba(139, 92, 246, 0.08));
+    border: 1px solid rgba(0, 210, 255, 0.24);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hr-modal-pay-banner span {
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-muted);
+}
+
+.hr-modal-pay-banner strong {
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.hr-modal-pay-banner small {
+    font-size: 0.72rem;
+    color: var(--erp-cyan);
+}
+
+.hr-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.hr-modal-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.hr-modal-stat span {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-muted);
+}
+
+.hr-modal-stat strong {
+    font-size: 0.92rem;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+.hr-modal-attendance {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hr-modal-att-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.hr-modal-att-row strong {
+    color: var(--erp-green);
+}
+
+.hr-modal-attendance .progress-track {
+    flex: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.hr-modal-attendance .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.hr-modal-contact,
+.hr-modal-notes {
+    background: rgba(0, 210, 255, 0.05);
+    border: 1px solid rgba(0, 210, 255, 0.16);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.hr-modal-contact[hidden],
+.hr-modal-notes[hidden] {
+    display: none;
+}
+
+.hr-modal-contact span,
+.hr-modal-notes span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--erp-cyan);
+    margin-bottom: 3px;
+}
+
+.hr-modal-contact p,
+.hr-modal-notes p {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.hr-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.74rem;
+    color: var(--erp-muted);
+}
+
+.hr-modal-footer strong {
+    color: #e2e8f0;
+}
+
+/* =========================================================
+   8. RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1200px) {
+    .hr-dept-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+
+    .hr-responsive-table th,
+    .hr-responsive-table td {
+        padding: 12px;
+    }
+
+    .cell-emp {
+        min-width: 195px;
+    }
+}
+
+@media (max-width: 900px) {
+    .hr-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* Compact & Interactive Mobile Layout */
+@media (max-width: 768px) {
+
+    /* Compact Header Card (keeps Tabs visible above the fold) */
+    .hr-header-card {
+        padding: 10px;
+        gap: 7px;
+    }
+
+    .hr-top-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .hr-title-wrap {
+        display: contents;
+    }
+
+    .hr-header-card .erp-back-btn {
+        grid-area: 1 / 1;
+        justify-self: start;
+        padding: 4px 9px;
+        font-size: 0.69rem;
+    }
+
+    .hr-header-card .erp-count-badge {
+        grid-area: 1 / 2;
+        justify-self: end;
+        padding: 3px 9px;
+        font-size: 0.67rem;
+    }
+
+    .hr-title-wrap>div {
+        grid-area: 2 / 1 / 3 / -1;
+        min-width: 0;
+    }
+
+    .hr-header-card .erp-module-heading {
+        font-size: 1.02rem;
+        line-height: 1.2;
+    }
+
+    .hr-sub {
+        font-size: 0.66rem;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Ultra-Compact 2x2 KPI Grid */
+    .hr-kpi-strip {
+        gap: 6px;
+    }
+
+    .hr-kpi-tile {
+        padding: 6px 8px 6px 10px;
+        gap: 1px;
+        border-radius: 8px;
+    }
+
+    .hr-kpi-tile span {
+        font-size: 0.55rem;
+        letter-spacing: 0.35px;
+    }
+
+    .hr-kpi-tile strong {
+        font-size: 0.96rem;
+        line-height: 1.15;
+    }
+
+    .hr-kpi-tile small {
+        font-size: 0.59rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Single-Row Swipeable Department Mix Pills (replaces 3-row stack) */
+    .hr-mix-box {
+        padding: 7px 9px;
+        gap: 5px;
+        border-radius: 9px;
+    }
+
+    .hr-mix-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+
+    .hr-mix-title {
+        font-size: 0.6rem;
+    }
+
+    .hr-mix-legend {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 5px;
+        width: 100%;
+        padding: 1px 0;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .hr-mix-legend::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hr-legend-btn {
+        flex: 0 0 auto;
+        font-size: 0.64rem;
+        padding: 3px 8px;
+        gap: 4px;
+        background: rgba(13, 21, 48, 0.75);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .hr-mix-bar {
+        height: 6px;
+    }
+
+    /* Compact Full-Width Segmented Tabs */
+    .hr-view-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        padding: 3px;
+        gap: 3px;
+        border-radius: 9px;
+    }
+
+    .hr-tab-btn {
+        min-width: 0;
+        gap: 5px;
+        padding: 6px 5px;
+        font-size: 0.7rem;
+        border-radius: 7px;
+        white-space: nowrap;
+        touch-action: manipulation;
+    }
+
+    .hr-tab-btn .erp-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    .hr-tab-btn span:not(.erp-icon) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hr-tab-btn b {
+        min-width: 17px;
+        padding: 1px 5px;
+        font-size: 0.6rem;
+        flex-shrink: 0;
+    }
+
+    /* Compact Grouped Toolbar */
+    .hr-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 7px 8px;
+        border-radius: 9px;
+    }
+
+    .hr-filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 5px;
+        padding: 2px;
+        margin: -2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .hr-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hr-filter-chip {
+        flex: 0 0 auto;
+        min-height: 26px;
+        padding: 3px 10px;
+        font-size: 0.67rem;
+        touch-action: manipulation;
+    }
+
+    .hr-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 6px;
+        width: 100%;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hr-select {
+        width: 100%;
+        min-height: 30px;
+        padding: 4px 22px 4px 8px;
+        background-position: right 7px center;
+        background-size: 12px 12px;
+        font-size: 0.69rem;
+        border-radius: 7px;
+    }
+
+    /* Compact & Tactile 3-Row Employee Cards */
+    .hr-table-card,
+    .hr-table-card:hover {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+        padding-bottom: 10px;
+    }
+
+    .hr-table-card .erp-table-wrap {
+        overflow: visible;
+    }
+
+    .hr-responsive-table thead,
+    .hr-responsive-table .cell-index {
+        display: none;
+    }
+
+    .hr-responsive-table,
+    .hr-responsive-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .hr-responsive-table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        column-gap: 8px;
+        row-gap: 6px;
+        background: linear-gradient(180deg, rgba(13, 21, 48, 0.96), rgba(8, 13, 30, 0.99));
+        border: 1px solid rgba(0, 210, 255, 0.16);
+        border-radius: 11px;
+        padding: 9px 11px;
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
+        overflow: hidden;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hr-responsive-table tbody tr:active {
+        transform: scale(0.985);
+        border-color: rgba(0, 210, 255, 0.55);
+        box-shadow: 0 0 16px rgba(0, 210, 255, 0.2);
+    }
+
+    .hr-responsive-table tbody tr.is-green {
+        border-color: rgba(0, 230, 118, 0.26);
+        box-shadow: inset 3px 0 0 var(--erp-green), 0 5px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .hr-responsive-table tbody tr.is-amber {
+        border-color: rgba(245, 158, 11, 0.36);
+        box-shadow: inset 3px 0 0 var(--erp-amber), 0 5px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .hr-responsive-table tbody tr.is-red {
+        border-color: rgba(239, 68, 68, 0.4);
+        box-shadow: inset 3px 0 0 var(--erp-red), 0 5px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .emp-row.is-green td:first-child,
+    .emp-row.is-amber td:first-child,
+    .emp-row.is-red td:first-child {
+        box-shadow: none;
+    }
+
+    .hr-responsive-table tbody tr:hover td {
+        background: transparent;
+    }
+
+    .hr-responsive-table td {
+        padding: 0;
+        border: none;
+        min-width: 0;
+    }
+
+    /* Row 1: Compact Identity + Status Pill */
+    .hr-responsive-table .cell-emp {
+        order: 1;
+        flex: 1 1 0%;
+        min-width: 0;
+    }
+
+    .hr-emp-wrap {
+        gap: 8px;
+    }
+
+    .hr-emp-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.74rem;
+        border-radius: 7px;
+    }
+
+    .hr-code {
+        font-size: 0.62rem;
+        line-height: 1.1;
+    }
+
+    .hr-name {
+        font-size: 0.84rem;
+        line-height: 1.2;
+    }
+
+    .emp-meta {
+        font-size: 0.63rem;
+        margin-top: 1px;
+        line-height: 1.15;
+    }
+
+    .hr-responsive-table .cell-status {
+        order: 2;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    .hr-responsive-table .erp-status-pill {
+        font-size: 0.61rem;
+        padding: 3px 8px;
+    }
+
+    /* Row 2: Slim Payroll Track */
+    .hr-responsive-table .cell-payroll {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 5px 0 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hr-pay-top {
+        margin-bottom: 0;
+    }
+
+    .hr-salary {
+        font-size: 0.84rem;
+    }
+
+    .hr-pay-top small {
+        font-size: 0.63rem;
+    }
+
+    .hr-pay-bar .progress-track {
+        height: 4px;
+    }
+
+    /* Row 3: Compact 3-Column Metadata Strip */
+    .hr-responsive-table .cell-dept,
+    .hr-responsive-table .cell-attendance,
+    .hr-responsive-table .cell-joined {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 2px;
+    }
+
+    .hr-responsive-table .cell-dept {
+        order: 4;
+        flex: 1.25 1 0%;
+    }
+
+    .hr-responsive-table .cell-attendance {
+        order: 5;
+        flex: 0.85 1 0%;
+    }
+
+    .hr-responsive-table .cell-joined {
+        order: 6;
+        flex: 0.9 1 0%;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .hr-responsive-table .cell-dept .emp-meta,
+    .hr-responsive-table .cell-attendance .emp-meta,
+    .hr-responsive-table .cell-joined .emp-meta {
+        display: none;
+    }
+
+    .hr-responsive-table .hr-dept-tag {
+        padding: 2px 7px;
+        font-size: 0.64rem;
+        border-radius: 6px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hr-att-val {
+        font-size: 0.74rem;
+        line-height: 1.2;
+    }
+
+    .hr-date {
+        font-size: 0.71rem;
+        line-height: 1.2;
+    }
+
+    .hr-responsive-table .cell-payroll::before,
+    .hr-responsive-table .cell-dept::before,
+    .hr-responsive-table .cell-attendance::before,
+    .hr-responsive-table .cell-joined::before {
+        content: attr(data-label);
+        font-size: 0.52rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        color: var(--erp-muted);
+    }
+
+    /* Compact & Interactive Department Cards */
+    .hr-depts-section {
+        padding-bottom: 10px;
+    }
+
+    .hr-dept-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    .hr-dept-card {
+        padding: 9px 10px;
+        gap: 7px;
+        border-radius: 11px;
+        touch-action: manipulation;
+    }
+
+    .hr-dept-card:active {
+        transform: scale(0.988);
+        border-color: rgba(0, 210, 255, 0.45);
+    }
+
+    .hr-dept-head {
+        gap: 7px;
+    }
+
+    .hr-dept-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        font-size: 0.76rem;
+    }
+
+    .hr-dept-id h3 {
+        font-size: 0.82rem;
+    }
+
+    .hr-dept-id small {
+        font-size: 0.63rem;
+        margin-top: 1px;
+    }
+
+    .hr-dept-head .erp-status-pill {
+        font-size: 0.6rem;
+        padding: 2px 8px;
+    }
+
+    .hr-dept-metrics {
+        padding: 5px 7px;
+        gap: 5px;
+        border-radius: 7px;
+    }
+
+    .hr-dept-metrics>div+div {
+        padding-left: 6px;
+    }
+
+    .hr-dept-metrics span {
+        font-size: 0.52rem;
+    }
+
+    .hr-dept-metrics strong {
+        font-size: 0.76rem;
+    }
+
+    .hr-dept-progress {
+        gap: 3px;
+    }
+
+    .hr-dept-progress-row {
+        font-size: 0.65rem;
+    }
+
+    .hr-dept-progress .progress-track {
+        height: 4px;
+    }
+
+    .hr-dept-foot {
+        padding-top: 6px;
+    }
+
+    .hr-dept-share {
+        font-size: 0.67rem;
+    }
+
+    .hr-dept-jump {
+        font-size: 0.65rem;
+        padding: 3px 9px;
+    }
+
+    /* Bottom-Sheet Modal */
+    .hr-modal-backdrop {
+        align-items: flex-end;
+        padding: 8px;
+    }
+
+    .hr-modal {
+        border-radius: 14px 14px 10px 10px;
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .hr-modal-pay-banner {
+        padding: 10px 12px;
+    }
+
+    .hr-modal-pay-banner strong {
+        font-size: 1.18rem;
+    }
+
+    .hr-modal-stat {
+        padding: 8px 10px;
+    }
+
+    .hr-modal-stat strong {
+        font-size: 0.84rem;
+    }
+}
+
+/* Narrow Phone Safety Net (<= 340px) */
+@media (max-width: 340px) {
+
+    .hr-controls,
+    .hr-modal-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .hr-responsive-table .cell-dept {
+        flex: 1 1 52%;
+    }
+
+    .hr-responsive-table .cell-attendance {
+        flex: 1 1 40%;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .hr-responsive-table .cell-joined {
+        flex: 0 0 100%;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 5px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+}
